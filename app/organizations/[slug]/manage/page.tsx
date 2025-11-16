@@ -1,0 +1,85 @@
+// RFC-004: Organization Management Page
+
+import { createClient } from "@/lib/supabase/server";
+import { notFound, redirect } from "next/navigation";
+import { requireOrganizer } from "@/lib/auth/server-permissions";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { OrganizationMembersTab } from "@/components/organizations/organization-members-tab";
+import { OrganizationEventsTab } from "@/components/organizations/organization-events-tab";
+import { OrganizationSettingsTab } from "@/components/organizations/organization-settings-tab";
+
+interface PageProps {
+  params: { slug: string };
+}
+
+export default async function OrganizationManagePage({ params }: PageProps) {
+  const supabase = await createClient();
+
+  // Get organization
+  const { data: organization } = await supabase
+    .from("organizations")
+    .select("*")
+    .eq("slug", params.slug)
+    .single();
+
+  if (!organization) {
+    notFound();
+  }
+
+  // Verify user is organizer
+  try {
+    await requireOrganizer(organization.id);
+  } catch {
+    redirect("/unauthorized");
+  }
+
+  // Get members
+  const { data: members } = await supabase
+    .from("organization_members")
+    .select(`
+      *,
+      profile:profiles(id, fullname, avatar_url)
+    `)
+    .eq("organization_id", organization.id)
+    .order("joined_at", { ascending: false });
+
+  // Get events
+  const { data: events } = await supabase
+    .from("events")
+    .select("*")
+    .eq("organization_id", organization.id)
+    .order("start_date", { ascending: false });
+
+  return (
+    <div className="container mx-auto max-w-6xl py-10">
+      <h1 className="text-3xl font-bold mb-6">Manage {organization.name}</h1>
+
+      <Tabs defaultValue="members">
+        <TabsList>
+          <TabsTrigger value="members">Members</TabsTrigger>
+          <TabsTrigger value="events">Events</TabsTrigger>
+          <TabsTrigger value="settings">Settings</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="members">
+          <OrganizationMembersTab
+            organization={organization}
+            members={members || []}
+          />
+        </TabsContent>
+
+        <TabsContent value="events">
+          <OrganizationEventsTab
+            organization={organization}
+            events={events || []}
+          />
+        </TabsContent>
+
+        <TabsContent value="settings">
+          <OrganizationSettingsTab organization={organization} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
