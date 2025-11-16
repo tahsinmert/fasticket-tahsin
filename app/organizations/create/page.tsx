@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { CreateOrganizationForm } from "@/components/organizations/create-organization-form";
 import { Card } from "@/components/ui/card";
+import Image from "next/image";
 import { SparklesIcon, BuildingIcon } from "lucide-react";
 import { FadeIn } from "@/components/animations/fade-in";
 
@@ -20,7 +21,19 @@ export default async function CreateOrganizationPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-orange-600 via-pink-600 to-purple-600 dark:from-orange-900 dark:via-pink-900 dark:to-purple-900">
+      <div className="relative overflow-hidden">
+        {/* Background Image */}
+        <div className="absolute inset-0">
+          <Image 
+            src="/create-organization-hero.png"
+            alt="Create Organization Hero Background"
+            fill
+            className="object-cover"
+            priority
+          />
+          {/* Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-br from-orange-600/80 via-pink-600/80 to-purple-600/80 dark:from-orange-900/80 dark:via-pink-900/80 dark:to-purple-900/80"></div>
+        </div>
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
           <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse delay-700"></div>

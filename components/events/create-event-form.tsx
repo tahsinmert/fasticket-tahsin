@@ -61,8 +61,8 @@ export function CreateEventForm({ organization }: CreateEventFormProps) {
     }
 
     try {
-      const { data: user } = await supabase.auth.getUser();
-      if (!user.data?.user) throw new Error("Not authenticated");
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
 
       const { data: event, error } = await supabase
         .from("events")
@@ -80,7 +80,7 @@ export function CreateEventForm({ organization }: CreateEventFormProps) {
           is_free: isFree,
           ticket_price: isFree ? 0 : parseFloat(ticketPrice),
           status: isDraft ? "draft" : "published",
-          created_by: user.data.user.id,
+          created_by: user.id,
         })
         .select()
         .single();

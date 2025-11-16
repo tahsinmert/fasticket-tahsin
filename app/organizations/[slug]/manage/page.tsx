@@ -9,17 +9,18 @@ import { OrganizationEventsTab } from "@/components/organizations/organization-e
 import { OrganizationSettingsTab } from "@/components/organizations/organization-settings-tab";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default async function OrganizationManagePage({ params }: PageProps) {
+  const { slug } = await params;
   const supabase = await createClient();
 
   // Get organization
   const { data: organization } = await supabase
     .from("organizations")
     .select("*")
-    .eq("slug", params.slug)
+    .eq("slug", slug)
     .single();
 
   if (!organization) {

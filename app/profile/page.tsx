@@ -9,8 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { getUserOrganizationsServer } from "@/lib/auth/server-permissions";
 import { FadeIn } from "@/components/animations/fade-in";
-import { SlideUp } from "@/components/animations/slide-up";
-import { StaggerContainer, StaggerItem } from "@/components/animations/stagger-container";
 import { 
   UserIcon, 
   BuildingIcon, 
@@ -50,6 +48,20 @@ export default async function ProfilePage() {
   }
 
   const organizations = await getUserOrganizationsServer(user.id);
+  
+  // Debug: Log organizations to help troubleshoot
+  console.log("Profile page - User ID:", user.id);
+  console.log("Profile page - Organizations found:", organizations?.length || 0);
+  if (organizations && organizations.length > 0) {
+    console.log("Profile page - Organizations:", organizations.map((org: any) => ({
+      id: org.organization?.id,
+      name: org.organization?.name,
+      slug: org.organization?.slug,
+      role: org.role
+    })));
+  } else {
+    console.log("Profile page - No organizations found. This might be an RLS policy issue.");
+  }
 
   // Get bookings data for stats
   const { data: allBookings } = await supabase
@@ -90,34 +102,40 @@ export default async function ProfilePage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 dark:from-indigo-900 dark:via-purple-900 dark:to-pink-900">
-        {/* Animated Background */}
+      {/* Hero Section with Massive Gradient */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 dark:from-purple-900 dark:via-pink-900 dark:to-orange-900">
+        {/* Animated Background Blobs */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
           <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse delay-700"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/5 rounded-full blur-3xl animate-pulse delay-1000"></div>
         </div>
 
         <div className="container mx-auto max-w-7xl px-4 py-20 relative z-10">
           <FadeIn delay={0.1}>
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               <div className="flex items-center gap-6">
                 <div className="relative">
-                  <Avatar className="h-32 w-32 border-4 border-white/30 shadow-2xl">
+                  <Avatar className="h-28 w-28 md:h-32 md:w-32 border-4 border-white/30 shadow-2xl">
                     <AvatarImage src={profile.avatar_url || ""} alt={profile.fullname} />
-                    <AvatarFallback className="text-4xl font-bold bg-gradient-to-br from-purple-500 to-pink-500 text-white">
+                    <AvatarFallback className="text-3xl md:text-4xl font-bold bg-gradient-to-br from-purple-500 to-pink-500 text-white">
                       {getInitials()}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="absolute -bottom-2 -right-2 w-10 h-10 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg border-4 border-white dark:border-gray-900">
-                    <StarIcon className="w-5 h-5 text-white fill-current" />
-                  </div>
+                  {pastBookings.length >= 10 && (
+                    <div className="absolute -bottom-2 -right-2 w-10 h-10 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg border-4 border-white dark:border-gray-900">
+                      <TrophyIcon className="w-5 h-5 text-white" />
+                    </div>
+                  )}
                 </div>
                 <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge className="bg-white/20 backdrop-blur-lg border-white/30 text-white">
-                      Member since {memberSince.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-                    </Badge>
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-lg px-3 py-1 rounded-full border border-white/30">
+                      <UserIcon className="w-3 h-3 text-white" />
+                      <span className="text-white text-xs font-medium">
+                        Member since {memberSince.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                      </span>
+                    </div>
                     {pastBookings.length >= 10 && (
                       <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 border-0 text-white">
                         <TrophyIcon className="w-3 h-3 mr-1" />
@@ -125,23 +143,23 @@ export default async function ProfilePage() {
                       </Badge>
                     )}
                   </div>
-                  <h1 className="text-5xl md:text-6xl font-black text-white mb-3">
+                  <h1 className="text-4xl md:text-6xl font-black text-white mb-3">
                     {profile.fullname}
                   </h1>
                   <div className="flex items-center gap-4 text-white/90 flex-wrap">
                     <div className="flex items-center gap-2">
                       <MailIcon className="w-4 h-4" />
-                      <p className="text-lg">{user.email}</p>
+                      <p className="text-sm md:text-base">{user.email}</p>
                     </div>
                     <div className="w-px h-4 bg-white/30"></div>
                     <div className="flex items-center gap-2">
                       <ActivityIcon className="w-4 h-4" />
-                      <p className="text-lg">{monthsSince} months active</p>
+                      <p className="text-sm md:text-base">{monthsSince} months active</p>
                     </div>
                   </div>
                 </div>
               </div>
-              <Button asChild size="lg" className="bg-white text-purple-600 hover:bg-white/90 shadow-2xl">
+              <Button asChild size="lg" className="bg-white text-purple-600 hover:bg-white/90 shadow-xl">
                 <Link href="/profile/edit">
                   <EditIcon className="w-5 h-5 mr-2" />
                   Edit Profile
@@ -163,95 +181,84 @@ export default async function ProfilePage() {
 
       <div className="container mx-auto max-w-7xl px-4 -mt-8 relative z-20 space-y-8">
         {/* Stats Cards */}
-        <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StaggerItem>
-            <Card className="border-2 hover:border-purple-500/50 transition-all hover:scale-105 duration-300 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                    <TicketIcon className="w-6 h-6 text-white" />
-                  </div>
-                  <Badge variant="secondary">Total</Badge>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="border hover:border-purple-500/50 transition-colors">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                  <TicketIcon className="w-6 h-6 text-white" />
                 </div>
-                <p className="text-3xl font-black mb-1">{allBookings?.length || 0}</p>
-                <p className="text-sm text-muted-foreground font-medium">Tickets Booked</p>
-              </CardContent>
-            </Card>
-          </StaggerItem>
+                <Badge variant="secondary">Total</Badge>
+              </div>
+              <p className="text-3xl font-bold mb-1">{allBookings?.length || 0}</p>
+              <p className="text-sm text-muted-foreground font-medium">Tickets Booked</p>
+            </CardContent>
+          </Card>
 
-          <StaggerItem>
-            <Card className="border-2 hover:border-green-500/50 transition-all hover:scale-105 duration-300 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/30 dark:to-emerald-950/30">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
-                    <CalendarIcon className="w-6 h-6 text-white" />
-                  </div>
-                  <Badge variant="secondary">Upcoming</Badge>
+          <Card className="border hover:border-green-500/50 transition-colors">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
+                  <CalendarIcon className="w-6 h-6 text-white" />
                 </div>
-                <p className="text-3xl font-black mb-1">{upcomingBookings.length}</p>
-                <p className="text-sm text-muted-foreground font-medium">Future Events</p>
-              </CardContent>
-            </Card>
-          </StaggerItem>
+                <Badge variant="secondary">Upcoming</Badge>
+              </div>
+              <p className="text-3xl font-bold mb-1">{upcomingBookings.length}</p>
+              <p className="text-sm text-muted-foreground font-medium">Future Events</p>
+            </CardContent>
+          </Card>
 
-          <StaggerItem>
-            <Card className="border-2 hover:border-blue-500/50 transition-all hover:scale-105 duration-300 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center">
-                    <CheckCircleIcon className="w-6 h-6 text-white" />
-                  </div>
-                  <Badge variant="secondary">Attended</Badge>
+          <Card className="border hover:border-blue-500/50 transition-colors">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center">
+                  <CheckCircleIcon className="w-6 h-6 text-white" />
                 </div>
-                <p className="text-3xl font-black mb-1">{pastBookings.length}</p>
-                <p className="text-sm text-muted-foreground font-medium">Events Attended</p>
-              </CardContent>
-            </Card>
-          </StaggerItem>
+                <Badge variant="secondary">Attended</Badge>
+              </div>
+              <p className="text-3xl font-bold mb-1">{pastBookings.length}</p>
+              <p className="text-sm text-muted-foreground font-medium">Events Attended</p>
+            </CardContent>
+          </Card>
 
-          <StaggerItem>
-            <Card className="border-2 hover:border-orange-500/50 transition-all hover:scale-105 duration-300 bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center">
-                    <BuildingIcon className="w-6 h-6 text-white" />
-                  </div>
-                  <Badge variant="secondary">Member</Badge>
+          <Card className="border hover:border-orange-500/50 transition-colors">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center">
+                  <BuildingIcon className="w-6 h-6 text-white" />
                 </div>
-                <p className="text-3xl font-black mb-1">{organizations.length}</p>
-                <p className="text-sm text-muted-foreground font-medium">Organizations</p>
-              </CardContent>
-            </Card>
-          </StaggerItem>
-        </StaggerContainer>
+                <Badge variant="secondary">Member</Badge>
+              </div>
+              <p className="text-3xl font-bold mb-1">{organizations.length}</p>
+              <p className="text-sm text-muted-foreground font-medium">Organizations</p>
+            </CardContent>
+          </Card>
+        </div>
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Bio & Achievements */}
           <div className="lg:col-span-2 space-y-6">
             {/* Bio Card */}
             {profile.bio && (
-              <SlideUp delay={0.2}>
-                <Card className="border-2 hover:border-purple-500/50 transition-colors">
-                  <CardHeader>
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                        <UserIcon className="w-5 h-5 text-white" />
-                      </div>
-                      <CardTitle className="text-2xl">About Me</CardTitle>
+              <Card className="border hover:border-purple-500/50 transition-colors">
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                      <UserIcon className="w-5 h-5 text-white" />
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground leading-relaxed text-lg">
-                      {profile.bio}
-                    </p>
-                  </CardContent>
-                </Card>
-              </SlideUp>
+                    <CardTitle className="text-2xl">About Me</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {profile.bio}
+                  </p>
+                </CardContent>
+              </Card>
             )}
 
             {/* Achievements Card */}
-            <SlideUp delay={0.3}>
-              <Card className="border-2 hover:border-yellow-500/50 transition-colors">
+            <Card className="border hover:border-yellow-500/50 transition-colors">
                 <CardHeader>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center">
@@ -309,12 +316,10 @@ export default async function ProfilePage() {
                   </div>
                 </CardContent>
               </Card>
-            </SlideUp>
 
             {/* Recent Activity */}
             {recentBookings.length > 0 && (
-              <SlideUp delay={0.4}>
-                <Card className="border-2 hover:border-blue-500/50 transition-colors">
+              <Card className="border hover:border-blue-500/50 transition-colors">
                   <CardHeader>
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
@@ -354,15 +359,13 @@ export default async function ProfilePage() {
                     </div>
                   </CardContent>
                 </Card>
-              </SlideUp>
             )}
           </div>
 
           {/* Right Sidebar */}
           <div className="space-y-6">
             {/* Quick Actions Card */}
-            <SlideUp delay={0.2}>
-              <Card className="border-2 hover:border-blue-500/50 transition-colors bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30">
+            <Card className="border hover:border-blue-500/50 transition-colors">
                 <CardHeader>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
@@ -392,13 +395,11 @@ export default async function ProfilePage() {
                   </Button>
                 </CardContent>
               </Card>
-            </SlideUp>
           </div>
         </div>
 
         {/* Organizations Card */}
-        <SlideUp delay={0.5}>
-            <Card className="border-2 hover:border-orange-500/50 transition-colors">
+        <Card className="border hover:border-orange-500/50 transition-colors">
               <CardHeader>
                 <div className="flex items-center justify-between flex-wrap gap-4">
                   <div className="flex items-center gap-3">
@@ -430,7 +431,7 @@ export default async function ProfilePage() {
                     {organizations.map((org: any) => (
                       <Card
                         key={org.organization.id}
-                        className="border-2 hover:border-purple-500/50 transition-all hover:scale-105 duration-300"
+                        className="border hover:border-purple-500/50 transition-colors"
                       >
                         <CardContent className="p-6">
                           <div className="flex items-start gap-4">
@@ -463,7 +464,6 @@ export default async function ProfilePage() {
                 )}
               </CardContent>
             </Card>
-          </SlideUp>
       </div>
     </div>
   );

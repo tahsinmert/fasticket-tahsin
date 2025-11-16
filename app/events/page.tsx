@@ -9,18 +9,37 @@ import { FadeIn } from "@/components/animations/fade-in";
 import { StaggerContainer, StaggerItem } from "@/components/animations/stagger-container";
 import { CalendarIcon, MapPinIcon, TrendingUpIcon, SparklesIcon, ZapIcon } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface PageProps {
-  searchParams: {
+  searchParams: Promise<{
     filter?: "upcoming" | "ongoing" | "past";
     search?: string;
-  };
+  }>;
 }
 
 export default async function EventsPage({ searchParams }: PageProps) {
+  const params = await searchParams;
   const supabase = await createClient();
-  const filter = searchParams.filter || "upcoming";
-  const search = searchParams.search || "";
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  
+  const filter = params.filter || "upcoming";
+  const search = params.search || "";
+
+  // Get user's organizations if logged in
+  let userOrganizationIds: string[] = [];
+  if (user) {
+    const { data: userOrgs } = await supabase
+      .from("organization_members")
+      .select("organization_id")
+      .eq("user_id", user.id);
+    
+    if (userOrgs) {
+      userOrganizationIds = userOrgs.map((org: any) => org.organization_id);
+    }
+  }
 
   let query = supabase
     .from("events")
@@ -51,14 +70,35 @@ export default async function EventsPage({ searchParams }: PageProps) {
 
   const { data: events, error } = await query;
 
-  // Featured events (first 3)
+  // Separate user's organization events from others
+  const userOrgEvents = events?.filter((event: any) => 
+    userOrganizationIds.includes(event.organization.id)
+  ) || [];
+  
+  const otherEvents = events?.filter((event: any) => 
+    !userOrganizationIds.includes(event.organization.id)
+  ) || [];
+
+  // Featured events (first 3 from all events)
   const featuredEvents = events?.slice(0, 3) || [];
   const regularEvents = events?.slice(3) || [];
 
   return (
     <div className="min-h-screen">
       {/* Hero Section with Massive Gradient */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 dark:from-purple-900 dark:via-pink-900 dark:to-orange-900">
+      <div className="relative overflow-hidden">
+        {/* Background Image */}
+        <div className="absolute inset-0">
+          <Image 
+            src="/ticket.png"
+            alt="Events Hero Background"
+            fill
+            className="object-cover"
+            priority
+          />
+          {/* Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-600/80 via-pink-500/80 to-orange-500/80 dark:from-purple-900/80 dark:via-pink-900/80 dark:to-orange-900/80"></div>
+        </div>
         {/* Animated Background Blobs */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
@@ -151,6 +191,29 @@ export default async function EventsPage({ searchParams }: PageProps) {
 
         {!error && events && events.length > 0 && (
           <>
+            {/* My Organizations Events Section */}
+            {user && userOrgEvents.length > 0 && (
+              <FadeIn delay={0.3}>
+                <div className="mb-16">
+                  <div className="flex items-center gap-3 mb-8">
+                    <SparklesIcon className="w-8 h-8 text-purple-600" />
+                    <h2 className="text-4xl font-bold">My Organizations Events</h2>
+                    <Badge variant="secondary" className="text-lg px-4 py-2">
+                      {userOrgEvents.length} Events
+                    </Badge>
+                  </div>
+                  
+                  <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {userOrgEvents.map((event: any) => (
+                      <StaggerItem key={event.id}>
+                        <EventCard event={event} />
+                      </StaggerItem>
+                    ))}
+                  </StaggerContainer>
+                </div>
+              </FadeIn>
+            )}
+
             {/* Featured Events - Bento Grid Style */}
             {featuredEvents.length > 0 && (
               <FadeIn delay={0.3}>

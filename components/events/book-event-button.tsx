@@ -54,14 +54,14 @@ export function BookEventButton({
     setIsLoading(true);
 
     try {
-      const { data: user } = await supabase.auth.getUser();
-      if (!user.data?.user) throw new Error("Not authenticated");
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
 
       const { data: booking, error } = await supabase
         .from("bookings")
         .insert({
           event_id: event.id,
-          user_id: user.data.user.id,
+          user_id: user.id,
           quantity,
           total_price: totalPrice,
           status: "confirmed",

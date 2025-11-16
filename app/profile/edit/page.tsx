@@ -29,24 +29,30 @@ export default async function ProfileEditPage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 dark:from-blue-900 dark:via-purple-900 dark:to-pink-900">
+      {/* Hero Section with Massive Gradient */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 dark:from-purple-900 dark:via-pink-900 dark:to-orange-900">
+        {/* Animated Background Blobs */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
           <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse delay-700"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/5 rounded-full blur-3xl animate-pulse delay-1000"></div>
         </div>
 
-        <div className="container mx-auto max-w-4xl px-4 py-20 relative z-10">
+        <div className="container mx-auto max-w-7xl px-4 py-20 relative z-10">
           <FadeIn delay={0.1}>
-            <div className="text-center">
-              <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-lg px-4 py-2 rounded-full border border-white/30 mb-6">
+            <div className="text-center space-y-6">
+              <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-lg px-4 py-2 rounded-full border border-white/30">
                 <EditIcon className="w-4 h-4 text-white" />
                 <span className="text-white text-sm font-medium">Personalize</span>
               </div>
-              <h1 className="text-5xl md:text-6xl font-black text-white mb-4">
-                Edit Your Profile
+              <h1 className="text-6xl md:text-8xl font-black text-white tracking-tight">
+                Edit Your
+                <br />
+                <span className="bg-gradient-to-r from-yellow-200 via-pink-200 to-purple-200 bg-clip-text text-transparent">
+                  Profile
+                </span>
               </h1>
-              <p className="text-xl text-white/90 max-w-2xl mx-auto">
+              <p className="text-xl md:text-2xl text-white/90 max-w-2xl mx-auto font-light">
                 Update your information and make your profile stand out
               </p>
             </div>
@@ -64,10 +70,10 @@ export default async function ProfileEditPage() {
 
       <div className="container mx-auto max-w-2xl px-4 -mt-8 relative z-20">
         <FadeIn delay={0.2}>
-          <Card className="border-2 border-purple-200/50 dark:border-purple-800/50 shadow-2xl">
+          <Card className="border shadow-xl">
             <div className="p-8">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
                   <UserIcon className="w-6 h-6 text-white" />
                 </div>
                 <div>

@@ -68,6 +68,26 @@
   }
   html {
     @apply scroll-smooth;
+    scroll-behavior: smooth;
+    scroll-padding-top: 2rem;
+  }
+  
+  /* Ultra smooth and slow scroll */
+  * {
+    scroll-timeline: auto;
+  }
+  
+  /* Smooth scroll için ekstra ayarlar */
+  body {
+    overscroll-behavior: smooth;
+    scroll-behavior: smooth;
+  }
+  
+  /* Scroll hızını yavaşlatmak için */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 

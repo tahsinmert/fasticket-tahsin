@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -28,14 +29,12 @@ import {
   UserPlusIcon,
   PlusIcon
 } from "lucide-react";
-import { motion } from "framer-motion";
 
 export function MainNavigation() {
   const { user, isOrganizerAnywhere, organizations } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  // Scroll listener for navbar animation
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -56,64 +55,73 @@ export function MainNavigation() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full transition-all duration-500 ease-out">
-      <div 
-        className={`backdrop-blur-2xl bg-gradient-to-r from-purple-600/95 via-pink-600/95 to-orange-600/95 dark:from-purple-900/95 dark:via-pink-900/95 dark:to-orange-900/95 shadow-2xl shadow-purple-500/20 transition-all duration-500 ease-out ${
-          isScrolled 
-            ? 'mx-4 mt-4 rounded-full' 
-            : 'mx-0 mt-0 rounded-none'
-        }`}
-      >
-        <div className={`container flex items-center justify-between px-6 max-w-7xl mx-auto transition-all duration-500 ease-out ${
+    <header className="sticky top-0 z-50 w-full">
+      <div className={`backdrop-blur-xl bg-white/80 dark:bg-gray-950/80 border-b border-gray-200/50 dark:border-gray-800/50 transition-all duration-300 ${
+        isScrolled ? 'shadow-md mx-4 mt-4 rounded-full' : 'mx-0 mt-0 rounded-none'
+      }`}>
+        <div className={`container flex items-center justify-between px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto transition-all duration-300 ${
           isScrolled ? 'h-14' : 'h-16'
         }`}>
         {/* Logo */}
-        <div className="flex items-center gap-10">
-          <Link href="/" className="group flex items-center gap-2.5">
-            <motion.div
-              whileHover={{ scale: 1.1, rotate: 5 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className={`rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 transition-all duration-500 ease-out ${
-                isScrolled ? 'w-8 h-8' : 'w-9 h-9'
-              }`}
-            >
-              <SparklesIcon className={`text-white transition-all duration-500 ease-out ${
-                isScrolled ? 'w-4 h-4' : 'w-5 h-5'
-              }`} />
-            </motion.div>
-            <span className={`font-black tracking-tight text-white transition-all duration-500 ease-out ${
-              isScrolled ? 'text-lg' : 'text-xl'
+        <div className="flex items-center gap-8">
+          <Link href="/" className="group flex items-center gap-3">
+            <div className={`relative flex items-center transition-all duration-300 ${
+              isScrolled ? 'w-24 h-9' : 'w-32 h-12'
             }`}>
-              FasTicket
-            </span>
+              <Image 
+                src="/logo.svg"
+                alt="FasTicket Logo"
+                fill
+                className="object-contain"
+                priority
+              />
+            </div>
           </Link>
 
           {/* Main Nav Links */}
           <nav className="hidden lg:flex items-center gap-1">
             <Link
               href="/events"
-              className="group relative px-5 py-2 text-sm font-semibold text-white/90 hover:text-white transition-all"
+              className={`group relative font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-300 ${
+                isScrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
+              }`}
             >
               Events
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+            </Link>
+            <Link
+              href="/categories"
+              className={`group relative font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-300 ${
+                isScrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
+              }`}
+            >
+              Categories
+            </Link>
+            <Link
+              href="/trending"
+              className={`group relative font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-300 ${
+                isScrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
+              }`}
+            >
+              Trending
             </Link>
             {user && (
               <Link
                 href="/my-tickets"
-                className="group relative px-5 py-2 text-sm font-semibold text-white/90 hover:text-white transition-all"
+                className={`group relative font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-300 ${
+                  isScrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
+                }`}
               >
                 My Tickets
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
               </Link>
             )}
           </nav>
         </div>
 
         {/* Right Side */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {!user ? (
             <>
-              <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex text-white hover:text-white hover:bg-white/10">
+              <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
                 <Link href="/auth/login">
                   Login
                 </Link>
@@ -121,7 +129,7 @@ export function MainNavigation() {
               <Button 
                 asChild 
                 size="sm" 
-                className="hidden sm:inline-flex bg-white text-purple-600 hover:bg-white/90 font-bold shadow-xl"
+                className="hidden sm:inline-flex bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700"
               >
                 <Link href="/auth/sign-up">
                   Sign Up
@@ -130,45 +138,38 @@ export function MainNavigation() {
             </>
           ) : (
             <>
-              {/* Create Organization Button - Editorial Style */}
+              {/* Create Organization Button */}
               {!isOrganizerAnywhere && (
-                <motion.div
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="hidden lg:block"
+                <Link 
+                  href="/organizations/create"
+                  className={`hidden lg:inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all duration-300 ${
+                    isScrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
+                  }`}
                 >
-                  <Link 
-                    href="/organizations/create"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-purple-600 font-bold text-sm rounded-full border-2 border-transparent shadow-xl hover:shadow-2xl transition-all duration-300 relative overflow-hidden group"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <div className="absolute inset-0.5 bg-white rounded-full" />
-                    <PlusIcon className="w-4 h-4 relative z-10 group-hover:text-purple-600" />
-                    <span className="relative z-10 group-hover:text-purple-600">Create Org</span>
-                  </Link>
-                </motion.div>
+                  <PlusIcon className={isScrolled ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
+                  Create Org
+                </Link>
               )}
 
-              {/* User Menu - Editorial Style */}
+              {/* User Menu */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="relative focus:outline-none"
-                  >
-                    <Avatar className="h-10 w-10 ring-2 ring-white/30 hover:ring-white/60 transition-all">
+                  <button className="relative focus:outline-none">
+                    <Avatar className={`ring-2 ring-gray-200 dark:ring-gray-800 hover:ring-purple-500 transition-all duration-300 ${
+                      isScrolled ? 'h-8 w-8' : 'h-9 w-9'
+                    }`}>
                       <AvatarImage src={user.user_metadata?.avatar_url || ""} />
-                      <AvatarFallback className="bg-white text-purple-600 font-black text-sm">
+                      <AvatarFallback className={`bg-gradient-to-br from-purple-500 to-pink-500 text-white font-semibold transition-all duration-300 ${
+                        isScrolled ? 'text-xs' : 'text-sm'
+                      }`}>
                         {getInitials()}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-400 border-2 border-white rounded-full" />
-                  </motion.button>
+                  </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-72 p-2 border-2 border-purple-200/50 dark:border-purple-800/50">
-                  <div className="p-3 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/50 dark:to-pink-950/50 rounded-lg mb-2">
-                    <p className="text-sm font-bold truncate">
+                <DropdownMenuContent align="end" className="w-72 p-2">
+                  <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg mb-2">
+                    <p className="text-sm font-semibold truncate">
                       {user.user_metadata?.fullname || "User"}
                     </p>
                     <p className="text-xs text-muted-foreground truncate">
@@ -225,32 +226,34 @@ export function MainNavigation() {
           {/* Mobile Menu */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden text-white hover:bg-white/10 hover:text-white">
+              <Button variant="ghost" size="icon" className="lg:hidden">
                 <MenuIcon className="h-5 w-5" />
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-80 p-0">
               <div className="flex flex-col h-full">
                 {/* Mobile Header */}
-                <div className="p-6 border-b bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600">
+                <div className="p-6 border-b">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
-                      <SparklesIcon className="w-5 h-5 text-white" />
+                    <div className="relative w-32 h-12 flex items-center">
+                      <Image 
+                        src="/logo.svg"
+                        alt="FasTicket Logo"
+                        fill
+                        className="object-contain"
+                      />
                     </div>
-                    <span className="text-xl font-black text-white">
-                      FasTicket
-                    </span>
                   </div>
                   {user && (
-                    <div className="flex items-center gap-3 p-3 bg-white dark:bg-gray-900 rounded-xl">
+                    <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
                       <Avatar className="h-10 w-10">
                         <AvatarImage src={user.user_metadata?.avatar_url || ""} />
-                        <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white font-bold">
+                        <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white font-semibold">
                           {getInitials()}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold truncate">
+                        <p className="text-sm font-semibold truncate">
                           {user.user_metadata?.fullname || "User"}
                         </p>
                         <p className="text-xs text-muted-foreground truncate">
@@ -262,14 +265,32 @@ export function MainNavigation() {
                 </div>
 
                 {/* Mobile Nav Links */}
-                <nav className="flex-1 p-6 space-y-2">
+                <nav className="flex-1 p-6 space-y-1">
                   <Link
                     href="/events"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 p-4 rounded-2xl hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors"
+                    className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                   >
-                    <CalendarIcon className="w-5 h-5 text-purple-600" />
-                    <span className="font-bold">Events</span>
+                    <CalendarIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                    <span className="font-medium">Events</span>
+                  </Link>
+                  
+                  <Link
+                    href="/categories"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  >
+                    <CalendarIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                    <span className="font-medium">Categories</span>
+                  </Link>
+                  
+                  <Link
+                    href="/trending"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  >
+                    <CalendarIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                    <span className="font-medium">Trending</span>
                   </Link>
                   
                   {user && (
@@ -277,29 +298,29 @@ export function MainNavigation() {
                       <Link
                         href="/my-tickets"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-3 p-4 rounded-2xl hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors"
+                        className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                       >
-                        <TicketIcon className="w-5 h-5 text-purple-600" />
-                        <span className="font-bold">My Tickets</span>
+                        <TicketIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                        <span className="font-medium">My Tickets</span>
                       </Link>
                       
                       <Link
                         href="/profile"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-3 p-4 rounded-2xl hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors"
+                        className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                       >
-                        <UserIcon className="w-5 h-5 text-purple-600" />
-                        <span className="font-bold">Profile</span>
+                        <UserIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                        <span className="font-medium">Profile</span>
                       </Link>
 
                       {!isOrganizerAnywhere && (
                         <Link
                           href="/organizations/create"
                           onClick={() => setMobileMenuOpen(false)}
-                          className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/50 dark:to-pink-950/50 border-2 border-purple-200 dark:border-purple-800"
+                          className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium"
                         >
-                          <BuildingIcon className="w-5 h-5 text-purple-600" />
-                          <span className="font-bold">Create Organization</span>
+                          <BuildingIcon className="w-5 h-5" />
+                          <span>Create Organization</span>
                         </Link>
                       )}
                     </>
@@ -307,7 +328,7 @@ export function MainNavigation() {
 
                   {!user && (
                     <div className="space-y-3 pt-4">
-                      <Button asChild size="lg" className="w-full">
+                      <Button asChild size="lg" className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700">
                         <Link href="/auth/sign-up" onClick={() => setMobileMenuOpen(false)}>
                           <UserPlusIcon className="w-4 h-4 mr-2" />
                           Sign Up

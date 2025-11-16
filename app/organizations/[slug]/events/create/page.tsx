@@ -6,16 +6,17 @@ import { requireOrganizer } from "@/lib/auth/server-permissions";
 import { CreateEventForm } from "@/components/events/create-event-form";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default async function CreateEventPage({ params }: PageProps) {
+  const { slug } = await params;
   const supabase = await createClient();
 
   const { data: organization } = await supabase
     .from("organizations")
     .select("*")
-    .eq("slug", params.slug)
+    .eq("slug", slug)
     .single();
 
   if (!organization) {

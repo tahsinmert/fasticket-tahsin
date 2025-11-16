@@ -15,6 +15,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
   title: "Fasticket - Discover Amazing Events",
   description: "Book tickets for events near you",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 const geistSans = Geist({

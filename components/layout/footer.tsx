@@ -1,6 +1,7 @@
 // RFC-007: Footer Component
 
 import Link from "next/link";
+import Image from "next/image";
 
 export function Footer() {
   return (
@@ -8,7 +9,16 @@ export function Footer() {
       <div className="container py-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
-            <h3 className="font-bold text-lg mb-4">Fasticket</h3>
+            <Link href="/" className="inline-block mb-4">
+              <div className="relative w-32 h-12 flex items-center">
+                <Image 
+                  src="/logo.svg"
+                  alt="FasTicket Logo"
+                  fill
+                  className="object-contain"
+                />
+              </div>
+            </Link>
             <p className="text-sm text-muted-foreground">
               Discover and book amazing events near you.
             </p>
@@ -23,8 +33,18 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/events?filter=upcoming" className="text-muted-foreground hover:text-foreground">
-                  Upcoming Events
+                <Link href="/categories" className="text-muted-foreground hover:text-foreground">
+                  Categories
+                </Link>
+              </li>
+              <li>
+                <Link href="/trending" className="text-muted-foreground hover:text-foreground">
+                  Trending
+                </Link>
+              </li>
+              <li>
+                <Link href="/search" className="text-muted-foreground hover:text-foreground">
+                  Search Events
                 </Link>
               </li>
             </ul>
@@ -45,8 +65,13 @@ export function Footer() {
             <h4 className="font-semibold mb-4">Support</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/help" className="text-muted-foreground hover:text-foreground">
-                  Help Center
+                <Link href="/about" className="text-muted-foreground hover:text-foreground">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="text-muted-foreground hover:text-foreground">
+                  Contact
                 </Link>
               </li>
               <li>

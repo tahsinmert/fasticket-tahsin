@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { EventCard } from "@/components/events/event-card";
+import Image from "next/image";
 import { 
   ArrowRightIcon, 
   CalendarIcon, 
@@ -14,18 +15,15 @@ import {
   RocketIcon,
   ZapIcon,
   StarIcon,
-  UsersIcon,
   HeartIcon,
   ShieldCheckIcon,
-  ClockIcon,
   CheckCircleIcon,
   MusicIcon,
   GraduationCapIcon,
   PartyPopperIcon,
-  TrophyIcon
+  TrophyIcon,
+  SearchIcon
 } from "lucide-react";
-import { FadeIn } from "@/components/animations/fade-in";
-import { StaggerContainer, StaggerItem } from "@/components/animations/stagger-container";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -46,123 +44,85 @@ export default async function HomePage() {
   const otherEvents = upcomingEvents?.slice(3) || [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-purple-950/20 dark:to-gray-950">
-      {/* Ultra Vibrant Hero Section */}
-      <div className="relative overflow-hidden min-h-[90vh] flex items-center">
-        {/* Dynamic Gradient Background with Animation */}
+    <div className="min-h-screen bg-background">
+      {/* Hero Section - Sade Tasarım */}
+      <div className="relative overflow-hidden min-h-[85vh] flex items-center">
+        {/* Background Image */}
         <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 opacity-95"></div>
+          <Image 
+            src="/fasticket-hero-image.png"
+            alt="Hero Background"
+            fill
+            className="object-cover"
+            priority
+          />
+          {/* Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-600/80 via-pink-500/80 to-orange-500/80"></div>
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1),transparent_50%)]"></div>
         </div>
         
-        {/* Floating Geometric Shapes */}
+        {/* Subtle Background Elements */}
         <div className="absolute inset-0 overflow-hidden">
-          {/* Large Circles */}
-          <div className="absolute top-20 left-20 w-72 h-72 bg-gradient-to-br from-yellow-400/30 to-orange-400/30 rounded-full blur-2xl animate-bounce" style={{ animationDuration: '6s' }}></div>
-          <div className="absolute bottom-20 right-20 w-96 h-96 bg-gradient-to-br from-pink-400/30 to-purple-400/30 rounded-full blur-2xl animate-bounce" style={{ animationDuration: '8s', animationDelay: '1s' }}></div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-br from-purple-400/20 to-pink-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '4s' }}></div>
-          
-          {/* Floating Squares */}
-          <div className="absolute top-40 right-40 w-32 h-32 bg-gradient-to-br from-pink-400/40 to-orange-400/40 rotate-45 rounded-3xl animate-pulse" style={{ animationDuration: '3s' }}></div>
-          <div className="absolute bottom-40 left-40 w-24 h-24 bg-gradient-to-br from-purple-400/40 to-pink-400/40 rotate-12 rounded-2xl animate-pulse" style={{ animationDuration: '5s', animationDelay: '0.5s' }}></div>
-          
-          {/* Small Floating Dots */}
-          <div className="absolute top-1/4 left-1/4 w-3 h-3 bg-white/60 rounded-full animate-ping" style={{ animationDuration: '2s' }}></div>
-          <div className="absolute top-1/3 right-1/3 w-2 h-2 bg-yellow-300/60 rounded-full animate-ping" style={{ animationDuration: '3s', animationDelay: '1s' }}></div>
-          <div className="absolute bottom-1/3 left-1/2 w-4 h-4 bg-pink-300/60 rounded-full animate-ping" style={{ animationDuration: '2.5s', animationDelay: '0.5s' }}></div>
+          <div className="absolute top-20 right-20 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-20 left-20 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
         </div>
 
-        {/* Diagonal Lines Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,255,255,.1) 35px, rgba(255,255,255,.1) 70px)' }}></div>
-        </div>
-
-        <div className="container mx-auto max-w-7xl px-4 relative z-10">
-            <FadeIn delay={0.1}>
-            <div className="text-center space-y-10">
-              {/* Ultra Vibrant Floating Badge */}
-              <div className="inline-flex relative group animate-bounce" style={{ animationDuration: '3s' }}>
-                <div className="absolute -inset-2 bg-gradient-to-r from-yellow-400 via-pink-400 to-purple-400 rounded-full opacity-75 blur-xl group-hover:opacity-100 transition-all animate-pulse"></div>
-                <div className="relative inline-flex items-center gap-3 bg-white px-8 py-4 rounded-full shadow-2xl border-2 border-yellow-400/50">
-                  <SparklesIcon className="w-5 h-5 text-yellow-500 animate-spin" style={{ animationDuration: '3s' }} />
-                  <span className="font-black text-base bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 bg-clip-text text-transparent">
-                    ✨ Experience The Extraordinary
+        <div className="container mx-auto max-w-6xl px-4 relative z-10">
+          <div className="text-center space-y-8">
+              {/* Badge - Sade */}
+              <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-6 py-2 rounded-full border border-white/30">
+                <SparklesIcon className="w-4 h-4 text-white" />
+                <span className="text-white text-sm font-medium">
+                  Discover Amazing Events
                   </span>
-                  <div className="w-2 h-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse"></div>
-                </div>
               </div>
               
-              {/* Explosive 3D Text with Glow */}
-              <div className="relative">
-                <h1 className="text-8xl md:text-[10rem] font-black tracking-tighter leading-none">
-                  <span className="block text-white animate-pulse" style={{ 
-                    textShadow: '0 0 40px rgba(255,255,255,0.5), 0 0 80px rgba(168,85,247,0.8), 0 20px 60px rgba(0,0,0,0.4)',
-                    animationDuration: '2s'
-                  }}>
+              {/* Başlık - Sade */}
+              <h1 className="text-6xl md:text-7xl font-bold text-white leading-tight">
                     Experience
-                  </span>
-                  <span className="block mt-4 bg-gradient-to-r from-yellow-300 via-pink-300 via-orange-300 to-yellow-300 bg-clip-text text-transparent animate-pulse" style={{ 
-                    filter: 'drop-shadow(0 0 30px rgba(255,200,100,0.8))',
-                    animationDuration: '3s',
-                    animationDelay: '0.5s'
-                  }}>
+                <span className="block mt-2 text-white/90">
                     Everything
                   </span>
               </h1>
-                {/* Sparkle Effects */}
-                <div className="absolute -top-10 -left-10 w-20 h-20 bg-yellow-400/40 rounded-full blur-2xl animate-ping"></div>
-                <div className="absolute -bottom-10 -right-10 w-16 h-16 bg-pink-400/40 rounded-full blur-2xl animate-ping" style={{ animationDelay: '1s' }}></div>
-              </div>
               
-              <p className="text-2xl md:text-3xl text-white font-bold max-w-4xl mx-auto leading-relaxed" style={{ textShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>
-                🎉 Discover <span className="text-yellow-300">amazing experiences</span>, connect with <span className="text-pink-300">incredible people</span>, and create <span className="text-orange-300">memories</span> that last forever! 🚀
+              <p className="text-xl md:text-2xl text-white/90 max-w-2xl mx-auto leading-relaxed">
+                Discover amazing experiences, connect with incredible people, and create memories that last forever.
               </p>
               
-              {/* Ultra Vibrant CTA Buttons with Animations */}
-              <div className="flex flex-col sm:flex-row gap-6 justify-center pt-8">
-                <Link href="/events" className="group relative inline-flex transform hover:scale-110 transition-all duration-300">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 via-pink-400 to-purple-400 rounded-full blur-lg group-hover:blur-xl transition-all animate-pulse"></div>
-                  <div className="relative inline-flex items-center gap-3 px-10 py-5 bg-white text-purple-600 font-black text-lg rounded-full shadow-2xl">
-                    <RocketIcon className="w-6 h-6 group-hover:rotate-12 transition-transform" />
-                    Explore Events
-                    <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-3 w-3 bg-pink-500"></span>
-                    </span>
-                  </div>
-                </Link>
-                <Link href="/organizations/create" className="group relative inline-flex transform hover:scale-110 transition-all duration-300">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 rounded-full blur-lg group-hover:blur-xl transition-all"></div>
-                  <div className="relative inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-lg rounded-full shadow-2xl border-2 border-white/50">
-                    <SparklesIcon className="w-6 h-6 group-hover:rotate-180 transition-transform duration-500" />
-                    Create Event
-                  </div>
-                </Link>
-              </div>
-
-              {/* Explosive 3D Stats Cards */}
-              <div className="flex items-center justify-center gap-8 pt-20 flex-wrap">
+              {/* Stats - Yukarıda */}
+              <div className="flex items-center justify-center gap-12 pt-8 flex-wrap">
                 {[
-                  { value: upcomingEvents?.length || 0, label: 'Live Events', gradient: 'from-purple-500 via-pink-500 to-purple-500', icon: '🎪', color: 'purple' },
-                  { value: '10K', label: 'Happy Guests', gradient: 'from-pink-500 via-orange-500 to-pink-500', icon: '🎉', color: 'pink' },
-                  { value: '500', label: 'Organizers', gradient: 'from-orange-500 via-yellow-500 to-orange-500', icon: '⭐', color: 'orange' }
+                  { value: upcomingEvents?.length || 0, label: 'Live Events' },
+                  { value: '10K', label: 'Happy Guests' },
+                  { value: '500', label: 'Organizers' }
                 ].map((stat, index) => (
-                  <div key={index} className="group relative transform hover:scale-110 hover:-translate-y-2 transition-all duration-300">
-                    <div className={`absolute -inset-2 bg-gradient-to-br ${stat.gradient} rounded-3xl blur-2xl group-hover:blur-3xl transition-all opacity-75 animate-pulse`}></div>
-                    <div className="relative px-10 py-8 bg-white/95 backdrop-blur-2xl rounded-3xl border-4 border-white shadow-2xl">
-                      <div className="text-6xl mb-2">{stat.icon}</div>
-                      <div className={`text-6xl font-black bg-gradient-to-br ${stat.gradient} bg-clip-text text-transparent mb-2`}>
+                  <div key={index} className="text-center">
+                    <div className="text-4xl font-bold text-white mb-1">
                         {stat.value}+
                       </div>
-                      <div className="text-gray-700 dark:text-gray-300 text-sm font-black tracking-wider uppercase">
+                    <div className="text-white/80 text-sm font-medium">
                         {stat.label}
-                      </div>
                     </div>
                   </div>
                 ))}
               </div>
+              
+              {/* CTA Buttons - Sade */}
+              <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
+                <Link href="/events">
+                  <Button size="lg" className="bg-white text-purple-600 hover:bg-white/90">
+                    <RocketIcon className="w-5 h-5 mr-2" />
+                    Explore Events
+                  </Button>
+                </Link>
+                <Link href="/organizations/create">
+                  <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/30 hover:bg-white/20 backdrop-blur-sm">
+                    <SparklesIcon className="w-5 h-5 mr-2" />
+                    Create Event
+                  </Button>
+                </Link>
+              </div>
             </div>
-            </FadeIn>
         </div>
 
         {/* Smooth Curve Separator */}
@@ -175,414 +135,374 @@ export default async function HomePage() {
         </div>
       </div>
 
-      {/* Ultra Vibrant Featured Events - Next Gen Bento Grid */}
+      {/* Featured Events - Modern Etkinlik Tasarımı */}
       {featuredEvents.length > 0 && (
-        <div className="container mx-auto max-w-7xl px-4 -mt-12 relative z-20">
-            <FadeIn delay={0.3}>
-            <div className="mb-20">
-              {/* Vibrant Section Header */}
-              <div className="flex items-center gap-4 mb-12">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl blur-xl opacity-60"></div>
-                  <div className="relative w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-2xl">
-                    <TrendingUpIcon className="w-8 h-8 text-white" />
+        <div className="container mx-auto max-w-7xl px-4 -mt-12 relative z-20 py-20">
+          <div className="mb-16">
+            {/* Section Header - Modern */}
+            <div className="text-center mb-12">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-100 dark:bg-purple-900/30 rounded-full mb-4">
+                    <TrendingUpIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                    <span className="text-sm font-semibold text-purple-600 dark:text-purple-400">Trending Now</span>
                   </div>
-                </div>
-                <div>
-                  <h2 className="text-5xl md:text-6xl font-black bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent">
+                  <h2 className="text-4xl md:text-5xl font-bold mb-3">
                     Featured Events
                   </h2>
-                  <p className="text-lg text-muted-foreground font-semibold">🔥 Hottest events right now</p>
-                </div>
+                  <p className="text-muted-foreground max-w-2xl mx-auto">
+                    Discover the most exciting events happening around you
+                  </p>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {featuredEvents.map((event: any, index: number) => (
+            {/* Asymmetric Grid Layout - Yaratıcı Tasarım */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+              {featuredEvents.map((event: any, index: number) => {
+                const isFirst = index === 0;
+                return (
                   <Link
                     key={event.id}
                     href={`/events/${event.slug}`}
-                    className={`group relative overflow-hidden rounded-[2.5rem] transform hover:scale-[1.02] transition-all duration-500 ${
-                      index === 0 ? 'md:col-span-2 md:row-span-2 min-h-[650px]' : 'min-h-[320px]'
-                    }`}
-                  >
-                    {/* 3D Glow Effect */}
-                    <div className={`absolute -inset-1 bg-gradient-to-br ${
-                      index === 0 
-                        ? 'from-yellow-400 via-pink-400 to-purple-400' 
-                        : index === 1 
-                        ? 'from-pink-400 via-orange-400 to-yellow-400'
-                        : 'from-purple-400 via-pink-400 to-orange-400'
-                    } rounded-[2.5rem] blur-xl opacity-60 group-hover:opacity-100 group-hover:blur-2xl transition-all duration-500 animate-pulse`}></div>
-                    
-                    {/* Glassmorphic Container */}
-                    <div className="relative h-full bg-white/10 dark:bg-gray-900/10 backdrop-blur-2xl rounded-[2.5rem] border-2 border-white/20 overflow-hidden">
-                      {/* Background Image with Parallax Effect */}
+                        className={`group relative overflow-hidden rounded-3xl block ${
+                          isFirst 
+                            ? 'md:col-span-7 md:row-span-2 min-h-[500px]' 
+                            : index === 1
+                            ? 'md:col-span-5 min-h-[300px]'
+                            : 'md:col-span-5 min-h-[300px]'
+                        }`}
+                      >
+                      <div className="relative h-full bg-white dark:bg-gray-900 rounded-3xl overflow-hidden border border-gray-200 dark:border-gray-800 hover:border-purple-300 dark:hover:border-purple-700 transition-all duration-300 hover:shadow-2xl">
+                        {/* Background Image with Overlay */}
                       <div className="absolute inset-0">
                         {event.cover_image_url ? (
                           <img 
                             src={event.cover_image_url} 
                             alt={event.title}
-                            className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-125"
+                              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                           />
                         ) : (
-                          <div className={`w-full h-full bg-gradient-to-br ${
-                            index === 0 
-                              ? 'from-purple-500 via-pink-500 to-orange-500' 
-                              : index === 1 
-                              ? 'from-pink-500 via-orange-500 to-yellow-500'
-                              : 'from-orange-500 via-purple-500 to-pink-500'
-                          }`}></div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent"></div>
-                        {/* Animated Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 via-transparent to-pink-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                            <div className="w-full h-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500"></div>
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/20"></div>
                       </div>
 
-                      {/* Floating Content */}
-                      <div className={`absolute inset-0 p-8 ${index === 0 ? 'md:p-12' : 'p-6'} flex flex-col justify-end`}>
-                        <div className="space-y-4 transform group-hover:translate-y-[-8px] transition-transform duration-500">
-                          {/* Ultra Vibrant Badges */}
-                          <div className="flex items-center gap-3 flex-wrap">
-                            {index === 0 && (
-                              <div className="relative group/badge">
-                                <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full blur-md opacity-75"></div>
-                                <Badge className="relative bg-gradient-to-r from-yellow-400 to-orange-500 border-0 text-white font-black text-sm px-4 py-2 shadow-2xl">
-                                  <StarIcon className="w-4 h-4 mr-1.5 fill-current animate-pulse" />
-                                  ⭐ Featured
+                        {/* Decorative Corner Element */}
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-600/20 to-transparent rounded-bl-full"></div>
+
+                        {/* Content */}
+                        <div className={`absolute inset-0 p-6 ${isFirst ? 'md:p-10' : 'p-6'} flex flex-col justify-end`}>
+                          <div className="space-y-4">
+                            {/* Badges - Modern Style */}
+                            <div className="flex items-center gap-2 flex-wrap">
+                              {isFirst && (
+                                <Badge className="bg-gradient-to-r from-purple-600 to-pink-600 text-white border-0 shadow-lg">
+                                  Featured
                                 </Badge>
-                              </div>
-                            )}
-                            <div className="relative">
-                              <div className="absolute -inset-0.5 bg-white rounded-full blur-sm"></div>
-                              <Badge className="relative bg-white/95 backdrop-blur-xl text-purple-600 font-black text-sm px-4 py-2 border-2 border-white/50 shadow-xl">
-                                {event.is_free ? '🆓 FREE' : `💰 $${event.ticket_price}`}
+                              )}
+                              <Badge className="bg-white/95 dark:bg-gray-900/95 text-gray-900 dark:text-white backdrop-blur-sm">
+                                {event.is_free ? 'Free Entry' : `$${event.ticket_price}`}
                               </Badge>
-                            </div>
                           </div>
 
-                          {/* Explosive Title */}
-                          <h3 className={`font-black text-white leading-tight ${
-                            index === 0 ? 'text-5xl md:text-6xl' : 'text-3xl'
-                          }`} style={{ 
-                            textShadow: '0 4px 20px rgba(0,0,0,0.5), 0 0 40px rgba(255,255,255,0.2)'
-                          }}>
+                            {/* Title with Accent Line */}
+                            <div className="space-y-2">
+                              <div className="w-12 h-1 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full"></div>
+                              <h3 className={`font-bold text-white leading-tight ${
+                                isFirst ? 'text-3xl md:text-4xl' : 'text-2xl'
+                              }`}>
                             {event.title}
                           </h3>
-
-                          {/* Enhanced Meta Info */}
-                          <div className="flex items-center gap-4 text-white/95 flex-wrap">
-                            <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-md rounded-full border border-white/30">
-                              <CalendarIcon className="w-4 h-4" />
-                              <span className="text-sm font-bold">
-                                {new Date(event.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                              </span>
                             </div>
-                            {event.location && (
-                              <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-md rounded-full border border-white/30">
-                                <MapPinIcon className="w-4 h-4" />
-                                <span className="text-sm font-bold line-clamp-1">{event.location}</span>
+
+                            {/* Meta Info - Modern Layout */}
+                            <div className="flex items-center gap-4 text-white/90 text-sm">
+                              <div className="flex items-center gap-2 px-3 py-1.5 bg-white/10 backdrop-blur-sm rounded-full">
+                                <CalendarIcon className="w-4 h-4" />
+                                <span className="font-medium">
+                                  {new Date(event.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                </span>
+                              </div>
+                              {event.location && (
+                                <div className="flex items-center gap-2 px-3 py-1.5 bg-white/10 backdrop-blur-sm rounded-full">
+                                  <MapPinIcon className="w-4 h-4" />
+                                  <span className="font-medium line-clamp-1">{event.location}</span>
                               </div>
                             )}
                           </div>
 
-                          {/* Organization with Avatar */}
-                          <div className="flex items-center gap-3 pt-2">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-white font-black text-sm border-2 border-white/50">
-                              {event.organization.name.charAt(0).toUpperCase()}
+                            {/* Organization - Subtle */}
+                            <div className="pt-2 border-t border-white/10">
+                              <p className="text-white/70 text-sm font-medium">
+                                Organized by <span className="text-white font-semibold">{event.organization.name}</span>
+                              </p>
                             </div>
-                            <p className="text-white/90 font-bold">
-                              by <span className="text-white">{event.organization.name}</span>
-                            </p>
                           </div>
                         </div>
-                      </div>
 
-                      {/* Animated Corner Accent */}
-                      <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${
-                        index === 0 
-                          ? 'from-yellow-400/30 to-orange-400/30' 
-                          : 'from-pink-400/30 to-purple-400/30'
-                      } rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
+                        {/* Hover Overlay Effect */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-purple-600/0 via-transparent to-transparent opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
                     </div>
                   </Link>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          </FadeIn>
+          </div>
         </div>
       )}
 
-      {/* Ultra Vibrant More Events Grid */}
+      {/* More Events - Modern Grid Tasarımı */}
       {otherEvents && otherEvents.length > 0 && (
-        <div className="container mx-auto max-w-7xl px-4 pb-24">
-          <FadeIn delay={0.4}>
-            <div className="flex items-center justify-between mb-12">
-              <div>
-                <h2 className="text-5xl md:text-6xl font-black bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent mb-2">
-                  More Events
+        <div className="container mx-auto max-w-7xl px-4 py-20">
+          <div className="text-center mb-12">
+              <h2 className="text-4xl md:text-5xl font-bold mb-3">
+                Explore More Events
                 </h2>
-                <p className="text-lg text-muted-foreground font-semibold">✨ Discover what else is happening</p>
-              </div>
-              <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full blur-lg opacity-60"></div>
-                <Badge className="relative text-lg px-6 py-3 bg-white/95 backdrop-blur-xl border-2 border-purple-200 font-black shadow-xl">
-                  {otherEvents.length} Events 🎉
-                </Badge>
+              <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
+                Discover a world of experiences waiting for you
+              </p>
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-100 dark:bg-purple-900/30 rounded-full">
+                <span className="text-sm font-semibold text-purple-600 dark:text-purple-400">
+                  {otherEvents.length} amazing events
+                </span>
               </div>
             </div>
-          </FadeIn>
           
-          <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {otherEvents.slice(0, 6).map((event: any) => (
-              <StaggerItem key={event.id}>
-                <div className="group relative">
-                  <div className="absolute -inset-1 bg-gradient-to-br from-purple-400 via-pink-400 to-orange-400 rounded-3xl blur-lg opacity-50 group-hover:opacity-100 group-hover:blur-xl transition-all duration-500"></div>
-                  <div className="relative">
-                    <EventCard event={event} />
-                  </div>
-                </div>
-              </StaggerItem>
+              <EventCard key={event.id} event={event} />
             ))}
-          </StaggerContainer>
+          </div>
           
           {otherEvents.length > 6 && (
-            <FadeIn delay={0.5}>
-              <div className="mt-16 text-center">
-                <Link href="/events" className="group relative inline-flex">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 rounded-full blur-xl group-hover:blur-2xl transition-all opacity-60"></div>
-                  <div className="relative inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-black text-lg rounded-full shadow-2xl hover:scale-105 transition-all">
+            <div className="mt-16 text-center flex gap-4 justify-center flex-wrap">
+                <Link href="/events">
+                  <Button size="lg" className="bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700 shadow-lg">
                     View All Events
-                    <ArrowRightIcon className="w-6 h-6 group-hover:translate-x-2 transition-transform" />
-                  </div>
+                    <ArrowRightIcon className="w-5 h-5 ml-2" />
+                  </Button>
+                </Link>
+                <Link href="/search">
+                  <Button size="lg" variant="outline" className="shadow-lg">
+                    <SearchIcon className="w-5 h-5 mr-2" />
+                    Search Events
+                  </Button>
                 </Link>
               </div>
-            </FadeIn>
           )}
         </div>
       )}
 
-      {/* Ultra Vibrant How It Works */}
+      {/* How It Works - Yaratıcı Timeline Tasarımı */}
       <section className="py-24 md:py-32 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-purple-50/50 via-pink-50/30 to-orange-50/50 dark:from-purple-950/20"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-purple-50/50 via-pink-50/30 to-orange-50/50 dark:from-purple-950/20 dark:via-pink-950/10"></div>
         <div className="container mx-auto max-w-7xl px-4 relative z-10">
-          <FadeIn delay={0.1}>
-            <div className="text-center mb-20">
-              <div className="inline-flex relative group mb-6">
-                <div className="absolute -inset-2 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full blur-xl opacity-60"></div>
-                <Badge className="relative bg-white px-6 py-2 border-2 border-purple-200 font-black text-sm">
-                  <ZapIcon className="w-4 h-4 mr-2 text-yellow-500 animate-pulse" />
-                  Simple Process
-                </Badge>
+          <div className="text-center mb-16">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-100 dark:bg-purple-900/30 rounded-full mb-4">
+                <ZapIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <span className="text-sm font-semibold text-purple-600 dark:text-purple-400">Simple Process</span>
               </div>
-              <h2 className="text-5xl md:text-6xl font-black bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent mb-4">
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">
                 How It Works
               </h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-semibold">
-                Get started in three simple steps 🚀
+              <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+                Get started in three simple steps and join amazing events
               </p>
             </div>
-          </FadeIn>
 
-          <div className="grid md:grid-cols-3 gap-10">
-            {[
-              { icon: CalendarIcon, title: 'Discover Events', desc: 'Browse through hundreds of amazing events happening near you or online', gradient: 'from-purple-500 to-pink-500', emoji: '🔍' },
-              { icon: CheckCircleIcon, title: 'Book Instantly', desc: 'Secure your spot with just a few clicks. Fast, easy, and completely secure', gradient: 'from-blue-500 to-purple-500', emoji: '⚡' },
-              { icon: StarIcon, title: 'Enjoy Experience', desc: 'Show up and have an amazing time. Your ticket is ready in your profile', gradient: 'from-orange-500 to-pink-500', emoji: '🎉' }
-            ].map((step, index) => (
-              <FadeIn key={index} delay={0.2 + (index * 0.1)}>
-                <div className="group relative">
-                  <div className={`absolute -inset-2 bg-gradient-to-br ${step.gradient} rounded-3xl blur-xl opacity-50 group-hover:opacity-100 group-hover:blur-2xl transition-all duration-500`}></div>
-                  <div className="relative text-center space-y-6 p-8 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl rounded-3xl border-2 border-purple-100 dark:border-purple-900 shadow-2xl hover:scale-105 transition-all duration-300">
-                    <div className="relative inline-flex">
-                      <div className={`absolute -inset-2 bg-gradient-to-br ${step.gradient} rounded-full blur-lg opacity-60`}></div>
-                      <div className={`relative w-24 h-24 rounded-full bg-gradient-to-br ${step.gradient} flex items-center justify-center shadow-2xl`}>
-                        <step.icon className="w-12 h-12 text-white" />
-                      </div>
-                      <div className="absolute -top-3 -right-3 w-12 h-12 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-white font-black text-lg shadow-xl border-4 border-white">
-                        {index + 1}
-                      </div>
-                    </div>
-                    <div>
-                      <h3 className="text-3xl font-black mb-3 flex items-center justify-center gap-2">
-                        <span>{step.emoji}</span>
-                        {step.title}
-                      </h3>
-                      <p className="text-muted-foreground leading-relaxed font-medium">
-                        {step.desc}
-                      </p>
+          {/* Timeline Style Layout */}
+          <div className="relative">
+            {/* Connecting Line - Desktop Only */}
+            <div className="hidden md:block absolute top-24 left-0 right-0 h-0.5 bg-gradient-to-r from-purple-200 via-pink-200 to-orange-200 dark:from-purple-800 dark:via-pink-800 dark:to-orange-800"></div>
+            
+            <div className="grid md:grid-cols-3 gap-6">
+              {[
+                { image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&h=600&fit=crop', title: 'Discover Events', desc: 'Browse through hundreds of amazing events happening near you or online', gradient: 'from-purple-500 to-purple-600' },
+                { image: 'https://images.unsplash.com/photo-1556740758-90de374c12ad?w=800&h=600&fit=crop', title: 'Book Instantly', desc: 'Secure your spot with just a few clicks. Fast, easy, and completely secure', gradient: 'from-pink-500 to-pink-600' },
+                { image: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=800&h=600&fit=crop', title: 'Enjoy Experience', desc: 'Show up and have an amazing time. Your ticket is ready in your profile', gradient: 'from-orange-500 to-orange-600' }
+              ].map((step, index) => (
+                <div key={index} className="group relative overflow-hidden rounded-2xl border border-border hover:border-purple-300 dark:hover:border-purple-700 transition-all duration-300 hover:shadow-xl">
+                  {/* Background Image */}
+                  <div className="absolute inset-0">
+                    <Image 
+                      src={step.image}
+                      alt={step.title}
+                      fill
+                      className="object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/40"></div>
+                  </div>
+
+                  {/* Step Number Circle */}
+                  <div className="absolute -top-4 -right-4 z-10">
+                    <div className={`w-16 h-16 rounded-full bg-gradient-to-br ${step.gradient} flex items-center justify-center text-white font-bold text-xl shadow-lg border-4 border-background`}>
+                      {index + 1}
                     </div>
                   </div>
+
+                  {/* Content */}
+                  <div className="relative p-8 min-h-[300px] flex flex-col justify-end">
+                    <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">
+                      {step.title}
+                    </h3>
+                    <p className="text-white/90 leading-relaxed">
+                      {step.desc}
+                    </p>
+                  </div>
                 </div>
-              </FadeIn>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Ultra Vibrant Event Categories */}
-      <section className="py-24 md:py-32 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-purple-50/30 to-background dark:via-purple-950/10"></div>
-        <div className="container mx-auto max-w-7xl px-4 relative z-10">
-          <FadeIn delay={0.1}>
-            <div className="text-center mb-20">
-              <h2 className="text-5xl md:text-6xl font-black bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent mb-4">
+      {/* Event Categories - Modern Card Grid */}
+      <section className="py-24 md:py-32">
+        <div className="container mx-auto max-w-7xl px-4">
+          <div className="text-center mb-16">
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">
                 Explore Categories
               </h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-semibold">
-                🎯 Find events that match your interests
+              <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+                Find events that match your interests and passions
               </p>
             </div>
-          </FadeIn>
 
-          <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: MusicIcon, title: 'Music', desc: 'Concerts & Festivals', gradient: 'from-purple-500 via-pink-500 to-purple-500', emoji: '🎵', href: '/events?category=music' },
-              { icon: GraduationCapIcon, title: 'Education', desc: 'Workshops & Seminars', gradient: 'from-blue-500 via-indigo-500 to-blue-500', emoji: '📚', href: '/events?category=education' },
-              { icon: PartyPopperIcon, title: 'Social', desc: 'Parties & Meetups', gradient: 'from-orange-500 via-red-500 to-orange-500', emoji: '🎉', href: '/events?category=social' },
-              { icon: TrophyIcon, title: 'Sports', desc: 'Games & Tournaments', gradient: 'from-green-500 via-emerald-500 to-green-500', emoji: '🏆', href: '/events?category=sports' }
+              { image: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=800&h=600&fit=crop', title: 'Music', desc: 'Concerts & Festivals', href: '/events?category=music', gradient: 'from-purple-500 to-pink-500' },
+              { image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&h=600&fit=crop', title: 'Education', desc: 'Workshops & Seminars', href: '/events?category=education', gradient: 'from-blue-500 to-purple-500' },
+              { image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&h=600&fit=crop', title: 'Social', desc: 'Parties & Meetups', href: '/events?category=social', gradient: 'from-pink-500 to-orange-500' },
+              { image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=600&fit=crop', title: 'Sports', desc: 'Games & Tournaments', href: '/events?category=sports', gradient: 'from-orange-500 to-red-500' }
             ].map((category, index) => (
-              <StaggerItem key={index}>
-                <Link href={category.href} className="group block h-full">
-                  <div className="relative h-72 overflow-hidden rounded-[2rem] transform hover:scale-105 hover:-translate-y-2 transition-all duration-500">
-                    {/* 3D Glow Effect */}
-                    <div className={`absolute -inset-2 bg-gradient-to-br ${category.gradient} rounded-[2rem] blur-xl opacity-60 group-hover:opacity-100 group-hover:blur-2xl transition-all duration-500`}></div>
-                    
-                    {/* Glassmorphic Card */}
-                    <div className={`relative h-full bg-gradient-to-br ${category.gradient} p-8 rounded-[2rem] border-2 border-white/20 overflow-hidden`}>
-                      {/* Pattern Overlay */}
-                      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMzLjMxNCAwIDYgMi42ODYgNiA2cy0yLjY4NiA2LTYgNi02LTIuNjg2LTYtNiAyLjY4Ni02IDYtNnptLTEyIDBjMy4zMTQgMCA2IDIuNjg2IDYgNnMtMi42ODYgNi02IDYtNi0yLjY4Ni02LTYgMi42ODYtNiA2LTZ6IiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4xNSkiLz48L2c+PC9zdmc+')] opacity-20"></div>
-                      
-                      {/* Content */}
-                      <div className="relative flex flex-col justify-between h-full">
-                        <div className="relative">
-                          <div className="absolute -inset-4 bg-white/20 rounded-full blur-2xl opacity-50 group-hover:opacity-100 transition-opacity"></div>
-                          <div className="relative w-20 h-20 bg-white/20 backdrop-blur-xl rounded-2xl flex items-center justify-center border-2 border-white/30 shadow-2xl group-hover:scale-110 transition-transform">
-                            <category.icon className="w-10 h-10 text-white" />
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-5xl mb-3">{category.emoji}</div>
-                          <h3 className="text-4xl font-black text-white mb-2" style={{ textShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>
-                            {category.title}
-                          </h3>
-                          <p className="text-white/90 font-bold text-lg">{category.desc}</p>
-                        </div>
-                      </div>
-                      
-                      {/* Hover Accent */}
-                      <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    </div>
+              <Link key={index} href={category.href} className="group block h-full">
+                <div className="relative h-64 overflow-hidden rounded-2xl border border-border hover:border-purple-300 dark:hover:border-purple-700 transition-all duration-300 hover:shadow-xl">
+                  {/* Background Image */}
+                  <div className="absolute inset-0">
+                    <Image 
+                      src={category.image}
+                      alt={category.title}
+                      fill
+                      className="object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/30"></div>
                   </div>
-                </Link>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
 
-      {/* Ultra Vibrant Why Choose Us */}
-      <section className="py-24 md:py-32 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-pink-50/20 to-background dark:via-pink-950/10"></div>
-        <div className="container mx-auto max-w-7xl px-4 relative z-10">
-          <FadeIn delay={0.1}>
-            <div className="text-center mb-20">
-              <h2 className="text-5xl md:text-6xl font-black bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent mb-4">
-                Why Choose FasTicket?
-              </h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-semibold">
-                ⚡ The best platform for discovering and managing events
-              </p>
-            </div>
-          </FadeIn>
-
-          <div className="grid md:grid-cols-3 gap-10">
-            {[
-              { icon: RocketIcon, title: 'Lightning Fast', desc: 'Create and publish events in minutes. Our streamlined process gets you live instantly.', gradient: 'from-purple-500 to-pink-500', bgGradient: 'from-purple-50 to-pink-50', borderColor: 'border-purple-200', emoji: '⚡' },
-              { icon: ShieldCheckIcon, title: 'Secure & Safe', desc: 'Your data and payments are protected with enterprise-grade security.', gradient: 'from-blue-500 to-purple-500', bgGradient: 'from-blue-50 to-purple-50', borderColor: 'border-blue-200', emoji: '🔒' },
-              { icon: HeartIcon, title: 'Community First', desc: 'Connect with amazing people and build lasting relationships.', gradient: 'from-orange-500 to-pink-500', bgGradient: 'from-orange-50 to-pink-50', borderColor: 'border-orange-200', emoji: '❤️' }
-            ].map((feature, index) => (
-              <FadeIn key={index} delay={0.2 + (index * 0.1)}>
-                <div className="group relative">
-                  <div className={`absolute -inset-2 bg-gradient-to-br ${feature.gradient} rounded-[2rem] blur-xl opacity-50 group-hover:opacity-100 group-hover:blur-2xl transition-all duration-500`}></div>
-                  <div className={`relative overflow-hidden rounded-[2rem] p-10 bg-gradient-to-br ${feature.bgGradient} dark:from-gray-900/50 dark:to-gray-800/50 border-4 ${feature.borderColor} dark:border-purple-800/50 shadow-2xl hover:scale-105 transition-all duration-300`}>
-                    <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-purple-200/50 to-pink-200/50 dark:from-purple-700/20 dark:to-pink-700/20 rounded-full -mr-20 -mt-20 group-hover:scale-150 transition-transform duration-500"></div>
-                    <div className="relative">
-                      <div className="relative inline-flex mb-6">
-                        <div className={`absolute -inset-2 bg-gradient-to-br ${feature.gradient} rounded-2xl blur-lg opacity-60`}></div>
-                        <div className={`relative w-20 h-20 rounded-2xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center shadow-2xl`}>
-                          <feature.icon className="w-10 h-10 text-white" />
-                        </div>
-                      </div>
-                      <h3 className="text-3xl font-black mb-4 flex items-center gap-2">
-                        <span>{feature.emoji}</span>
-                        {feature.title}
-                      </h3>
-                      <p className="text-muted-foreground leading-relaxed font-medium text-lg">
-                        {feature.desc}
-                      </p>
+                  {/* Content */}
+                  <div className="relative h-full p-6 flex flex-col justify-end">
+                    <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r ${category.gradient} text-white text-xs font-semibold mb-3 w-fit`}>
+                      <span>{category.title}</span>
+                    </div>
+                    <h3 className="text-2xl font-bold text-white mb-2">
+                      {category.title}
+                    </h3>
+                    <p className="text-white/90 text-sm">{category.desc}</p>
+                    
+                    {/* Hover Arrow */}
+                    <div className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ArrowRightIcon className="w-5 h-5 text-white" />
                     </div>
                   </div>
                 </div>
-              </FadeIn>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Ultra Vibrant Stats Section */}
-      <section className="py-24 md:py-32 relative overflow-hidden">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 p-12 md:p-20 shadow-2xl">
-            {/* Animated Background Orbs */}
-            <div className="absolute inset-0 overflow-hidden">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-yellow-400/30 to-orange-400/30 rounded-full blur-3xl animate-pulse"></div>
-              <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-br from-pink-400/30 to-purple-400/30 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-white/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+      {/* Why Choose Us - Feature Cards with Icons */}
+      <section className="py-24 md:py-32 relative">
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-purple-50/30 to-background dark:via-purple-950/10"></div>
+        <div className="container mx-auto max-w-7xl px-4 relative z-10">
+          <div className="text-center mb-16">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-100 dark:bg-purple-900/30 rounded-full mb-4">
+                <StarIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <span className="text-sm font-semibold text-purple-600 dark:text-purple-400">Why Choose Us</span>
+              </div>
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                Why Choose FasTicket?
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+                The best platform for discovering and managing events
+              </p>
             </div>
-            
-            {/* Grid Pattern */}
-            <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMzLjMxNCAwIDYgMi42ODYgNiA2cy0yLjY4NiA2LTYgNi02LTIuNjg2LTYtNiAyLjY4Ni02IDYtNnptLTEyIDBjMy4zMTQgMCA2IDIuNjg2IDYgNnMtMi42ODYgNi02IDYtNi0yLjY4Ni02LTYgMi42ODYtNiA2LTZ6IiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvZz48L3N2Zz4=')] opacity-10"></div>
-            
-            <div className="relative z-10">
-              <FadeIn delay={0.1}>
-                <div className="text-center mb-16">
-                  <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-xl px-6 py-3 rounded-full border border-white/30 mb-6">
-                    <StarIcon className="w-5 h-5 text-yellow-300 animate-pulse" />
-                    <span className="text-white font-black text-sm">Join The Community</span>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              { image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop', title: 'Lightning Fast', desc: 'Create and publish events in minutes. Our streamlined process gets you live instantly.', gradient: 'from-purple-500 to-pink-500' },
+              { image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=800&h=600&fit=crop', title: 'Secure & Safe', desc: 'Your data and payments are protected with enterprise-grade security.', gradient: 'from-blue-500 to-purple-500' },
+              { image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&h=600&fit=crop', title: 'Community First', desc: 'Connect with amazing people and build lasting relationships.', gradient: 'from-pink-500 to-orange-500' }
+            ].map((feature, index) => (
+              <div key={index} className="group relative overflow-hidden rounded-2xl border border-border hover:border-purple-300 dark:hover:border-purple-700 transition-all duration-300 hover:shadow-xl">
+                {/* Background Image */}
+                <div className="absolute inset-0">
+                  <Image 
+                    src={feature.image}
+                    alt={feature.title}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/40"></div>
+                </div>
+
+                {/* Content */}
+                <div className="relative p-8 min-h-[350px] flex flex-col justify-end">
+                  <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r ${feature.gradient} text-white text-xs font-semibold mb-4 w-fit`}>
+                    <span>Feature</span>
                   </div>
-                  <h2 className="text-5xl md:text-6xl lg:text-7xl font-black text-white mb-6" style={{ textShadow: '0 4px 40px rgba(0,0,0,0.3)' }}>
-                    Join Thousands of
-                    <span className="block mt-2 bg-gradient-to-r from-yellow-200 via-pink-200 to-orange-200 bg-clip-text text-transparent">
-                      Happy Users
-                    </span>
-                  </h2>
-                  <p className="text-2xl text-white/95 max-w-2xl mx-auto font-semibold">
-                    🚀 Be part of the fastest-growing event community
+                  <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">
+                    {feature.title}
+                  </h3>
+                  <p className="text-white/90 leading-relaxed">
+                    {feature.desc}
                   </p>
                 </div>
-              </FadeIn>
-              
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                {[
-                  { value: upcomingEvents?.length || 0, label: 'Active Events', icon: '🎪', gradient: 'from-purple-400 to-pink-400' },
-                  { value: '10K', label: 'Happy Attendees', icon: '🎉', gradient: 'from-pink-400 to-orange-400' },
-                  { value: '500', label: 'Event Organizers', icon: '⭐', gradient: 'from-orange-400 to-yellow-400' },
-                  { value: '50', label: 'Cities Covered', icon: '🌍', gradient: 'from-yellow-400 to-purple-400' }
-                ].map((stat, index) => (
-                  <FadeIn key={index} delay={0.2 + (index * 0.1)}>
-                    <div className="group relative text-center">
-                      <div className={`absolute -inset-2 bg-gradient-to-br ${stat.gradient} rounded-3xl blur-xl opacity-50 group-hover:opacity-100 transition-all`}></div>
-                      <div className="relative px-6 py-8 bg-white/10 backdrop-blur-2xl rounded-3xl border-2 border-white/20 hover:border-white/40 transition-all hover:scale-105">
-                        <div className="text-5xl mb-3">{stat.icon}</div>
-                        <div className={`text-6xl md:text-7xl font-black bg-gradient-to-br ${stat.gradient} bg-clip-text text-transparent mb-2`}>
-                          {stat.value}+
-                        </div>
-                        <div className="text-white/90 font-bold text-lg tracking-wide">{stat.label}</div>
-                      </div>
-                    </div>
-                  </FadeIn>
-                ))}
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="py-20 md:py-24 relative overflow-hidden">
+        {/* Background Image */}
+        <div className="absolute inset-0">
+          <Image 
+            src="/ticket-image.png"
+            alt="Stats Background"
+            fill
+            className="object-cover"
+            priority
+          />
+          {/* Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-600/80 via-pink-500/80 to-orange-500/80"></div>
+        </div>
+        <div className="absolute inset-0">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+        </div>
+        <div className="container mx-auto max-w-7xl px-4 relative z-10">
+          <div className="relative">
+            <div className="text-center mb-12">
+                <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
+                  Join Thousands of Happy Users
+                </h2>
+                <p className="text-white/90 max-w-2xl mx-auto">
+                  Be part of the fastest-growing event community
+                </p>
+            </div>
+            
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[
+                { value: upcomingEvents?.length || 0, label: 'Active Events' },
+                { value: '10K', label: 'Happy Attendees' },
+                { value: '500', label: 'Event Organizers' },
+                { value: '50', label: 'Cities Covered' }
+              ].map((stat, index) => (
+                <div key={index} className="text-center p-6 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 hover:bg-white/15 transition-colors">
+                  <div className="text-4xl md:text-5xl font-bold text-white mb-2">
+                    {stat.value}+
+                  </div>
+                  <div className="text-white/90 font-medium">{stat.label}</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -593,102 +513,57 @@ export default async function HomePage() {
         <section className="py-32 md:py-40">
           <div className="container mx-auto max-w-7xl px-4">
             <div className="mx-auto max-w-2xl text-center space-y-6">
-              <FadeIn delay={0.1}>
                 <div className="mb-8 inline-flex h-20 w-20 items-center justify-center rounded-2xl bg-muted">
                   <CalendarIcon className="h-10 w-10 text-muted-foreground" />
                 </div>
-              </FadeIn>
-              <FadeIn delay={0.2}>
                 <h2 className="text-4xl md:text-5xl font-bold">
                   No Events Yet
                 </h2>
-              </FadeIn>
-              <FadeIn delay={0.3}>
                 <p className="text-lg text-muted-foreground">
                   Be the first to create an amazing event and start building your community.
                 </p>
-              </FadeIn>
-              <FadeIn delay={0.4}>
                 <Button asChild size="lg">
                   <Link href="/organizations/create">
                     Create Your First Event
                   </Link>
                 </Button>
-              </FadeIn>
             </div>
           </div>
         </section>
       )}
 
-      {/* Ultra Vibrant Bottom CTA */}
+      {/* Bottom CTA */}
       {upcomingEvents && upcomingEvents.length > 0 && (
-        <FadeIn delay={0.5}>
-          <div className="container mx-auto max-w-7xl px-4 pb-24">
-            <div className="mt-24 mb-24 relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 p-12 md:p-20 text-center shadow-2xl">
-              {/* Explosive Background Effects */}
-              <div className="absolute inset-0 overflow-hidden">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-yellow-400/40 to-orange-400/40 rounded-full blur-3xl animate-pulse"></div>
-                <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-br from-pink-400/40 to-purple-400/40 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-white/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+        <div className="container mx-auto max-w-7xl px-4 py-20">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 p-12 md:p-16 text-center">
+            <div className="absolute inset-0">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
               </div>
-              
-              {/* Diagonal Pattern */}
-              <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 50px, rgba(255,255,255,.1) 50px, rgba(255,255,255,.1) 100px)' }}></div>
-              
-              <div className="relative z-10 max-w-4xl mx-auto space-y-8">
-                {/* Ultra Vibrant Badge */}
-                <div className="inline-flex relative group">
-                  <div className="absolute -inset-2 bg-gradient-to-r from-yellow-400 via-pink-400 to-orange-400 rounded-full blur-xl opacity-75 animate-pulse"></div>
-                  <Badge className="relative bg-white px-8 py-4 border-4 border-yellow-400/50 shadow-2xl">
-                    <SparklesIcon className="w-5 h-5 mr-2 text-purple-600 animate-spin" style={{ animationDuration: '3s' }} />
-                    <span className="font-black text-base bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent">
-                      ✨ Join The Movement
-                    </span>
-                  </Badge>
-                </div>
-                
-                {/* Explosive Heading */}
-                <h2 className="text-5xl md:text-6xl lg:text-7xl font-black text-white leading-tight" style={{ 
-                  textShadow: '0 0 60px rgba(255,255,255,0.5), 0 10px 40px rgba(0,0,0,0.3)'
-                }}>
-                  Ready to Create
-                  <span className="block mt-4 bg-gradient-to-r from-yellow-200 via-pink-200 via-orange-200 to-yellow-200 bg-clip-text text-transparent animate-pulse" style={{ 
-                    filter: 'drop-shadow(0 0 40px rgba(255,200,100,0.8))',
-                    animationDuration: '2s'
-                  }}>
-                    Something Amazing?
-                  </span>
+            <div className="relative z-10 max-w-3xl mx-auto space-y-6">
+              <h2 className="text-3xl md:text-4xl font-bold text-white">
+                Ready to Create Something Amazing?
                 </h2>
-                
-                <p className="text-2xl md:text-3xl text-white font-bold max-w-3xl mx-auto leading-relaxed" style={{ textShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>
-                  🚀 Start your journey today and bring people together through unforgettable experiences! 💫
-                </p>
-                
-                {/* Ultra Vibrant CTA Buttons */}
-                <div className="flex flex-col sm:flex-row gap-6 justify-center pt-8">
-                  <Link href="/auth/sign-up" className="group relative inline-flex transform hover:scale-110 transition-all duration-300">
-                    <div className="absolute -inset-2 bg-gradient-to-r from-yellow-400 via-pink-400 to-purple-400 rounded-full blur-xl group-hover:blur-2xl transition-all animate-pulse"></div>
-                    <div className="relative inline-flex items-center gap-3 px-10 py-6 bg-white text-purple-600 font-black text-lg rounded-full shadow-2xl border-4 border-yellow-400/50">
-                      <RocketIcon className="w-6 h-6 group-hover:rotate-12 transition-transform" />
+              <p className="text-white/90 text-lg">
+                Start your journey today and bring people together through unforgettable experiences.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                <Link href="/auth/sign-up">
+                  <Button size="lg" className="bg-white text-purple-600 hover:bg-white/90">
+                    <RocketIcon className="w-5 h-5 mr-2" />
                       Get Started Free
-                      <span className="absolute -top-2 -right-2 flex h-4 w-4">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-4 w-4 bg-pink-500"></span>
-                      </span>
-                    </div>
+                  </Button>
                   </Link>
-                  <Link href="/events" className="group relative inline-flex transform hover:scale-110 transition-all duration-300">
-                    <div className="absolute -inset-2 bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 rounded-full blur-xl group-hover:blur-2xl transition-all"></div>
-                    <div className="relative inline-flex items-center gap-3 px-10 py-6 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-lg rounded-full shadow-2xl border-4 border-white/50">
-                      <ZapIcon className="w-6 h-6 group-hover:rotate-180 transition-transform duration-500" />
+                <Link href="/events">
+                  <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/30 hover:bg-white/20">
+                    <ZapIcon className="w-5 h-5 mr-2" />
                       Browse All Events
-                    </div>
+                  </Button>
                   </Link>
-                </div>
               </div>
             </div>
           </div>
-        </FadeIn>
+        </div>
       )}
     </div>
   );

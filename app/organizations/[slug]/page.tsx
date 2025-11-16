@@ -12,28 +12,86 @@ import { SlideUp } from "@/components/animations/slide-up";
 import { StaggerContainer, StaggerItem } from "@/components/animations/stagger-container";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default async function OrganizationPage({ params }: PageProps) {
+  const { slug } = await params;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Get organization
+  console.log("Fetching organization with slug:", slug);
+
+  // Get organization using maybeSingle to avoid errors when not found
   const { data: organization, error } = await supabase
     .from("organizations")
-    .select(`
-      *,
-      creator:profiles!created_by(fullname, avatar_url)
-    `)
-    .eq("slug", params.slug)
-    .single();
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
 
-  if (error || !organization) {
+  if (error) {
+    // Try to extract error information
+    const errorInfo = {
+      message: (error as any)?.message,
+      details: (error as any)?.details,
+      hint: (error as any)?.hint,
+      code: (error as any)?.code,
+    };
+    
+    console.error("Error fetching organization:", errorInfo);
+    console.error("Error type:", typeof error);
+    console.error("Error keys:", Object.keys(error || {}));
+    
+    // Try to stringify with a replacer function
+    try {
+      const errorStr = JSON.stringify(error, (key, value) => {
+        if (value instanceof Error) {
+          return {
+            name: value.name,
+            message: value.message,
+            stack: value.stack,
+          };
+        }
+        return value;
+      }, 2);
+      console.error("Error as JSON:", errorStr);
+    } catch (e) {
+      console.error("Could not stringify error:", e);
+    }
+    
     notFound();
   }
+
+  if (!organization) {
+    console.error("Organization not found for slug:", slug);
+    console.log("Attempting to list all organizations to debug...");
+    
+    // Debug: Try to list all organizations to see if any exist
+    const { data: allOrgs, error: listError } = await supabase
+      .from("organizations")
+      .select("id, name, slug")
+      .limit(10);
+    
+    if (listError) {
+      console.error("Error listing organizations:", listError);
+    } else {
+      console.log("Available organizations:", allOrgs);
+      console.log("Looking for slug:", slug);
+    }
+    
+    notFound();
+  }
+
+  console.log("Organization found:", organization.id, organization.name);
+
+  // Now get creator info separately if needed
+  const { data: creator } = await supabase
+    .from("profiles")
+    .select("fullname, avatar_url")
+    .eq("id", organization.created_by)
+    .single();
 
   // Get upcoming events
   const { data: upcomingEvents } = await supabase
@@ -68,6 +126,11 @@ export default async function OrganizationPage({ params }: PageProps) {
                 {organization.description}
               </p>
             )}
+            {creator && (
+              <p className="text-sm text-muted-foreground mt-2">
+                Created by {creator.fullname}
+              </p>
+            )}
             <div className="flex items-center gap-4 mt-4">
               <Badge variant="secondary">
                 {memberCount} {memberCount === 1 ? "Member" : "Members"}
@@ -79,7 +142,7 @@ export default async function OrganizationPage({ params }: PageProps) {
           </div>
           {userIsOrganizer && (
             <Button asChild>
-              <Link href={`/organizations/${params.slug}/manage`}>
+              <Link href={`/organizations/${slug}/manage`}>
                 Manage Organization
               </Link>
             </Button>
@@ -94,7 +157,7 @@ export default async function OrganizationPage({ params }: PageProps) {
             <CardTitle>Upcoming Events</CardTitle>
             {userIsOrganizer && (
               <Button asChild variant="outline" size="sm">
-                <Link href={`/organizations/${params.slug}/events/create`}>
+                <Link href={`/organizations/${slug}/events/create`}>
                   Create Event
                 </Link>
               </Button>

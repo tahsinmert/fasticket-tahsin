@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
 import { 
   CalendarIcon, 
   MapPinIcon, 
@@ -22,10 +23,11 @@ import { FadeIn } from "@/components/animations/fade-in";
 import { SlideUp } from "@/components/animations/slide-up";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default async function EventDetailPage({ params }: PageProps) {
+  const { slug } = await params;
   const supabase = await createClient();
   const {
     data: { user },
@@ -38,7 +40,7 @@ export default async function EventDetailPage({ params }: PageProps) {
       *,
       organization:organizations(*)
     `)
-    .eq("slug", params.slug)
+    .eq("slug", slug)
     .single();
 
   if (error || !event || event.status !== "published") {
@@ -310,9 +312,18 @@ export default async function EventDetailPage({ params }: PageProps) {
 
                 {isSoldOut && (
                   <div className="bg-red-50 dark:bg-red-950/30 border-2 border-red-200 dark:border-red-800 rounded-xl p-4 text-center">
-                    <p className="text-red-600 dark:text-red-400 font-semibold">
-                      🔥 This event is sold out
-                    </p>
+                    <div className="flex items-center justify-center gap-2">
+                      <Image 
+                        src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=100&h=100&fit=crop"
+                        alt="Sold Out"
+                        width={20}
+                        height={20}
+                        className="w-5 h-5 object-cover rounded"
+                      />
+                      <p className="text-red-600 dark:text-red-400 font-semibold">
+                        This event is sold out
+                      </p>
+                    </div>
                   </div>
                 )}
                 {isPast && (
@@ -375,6 +386,7 @@ export default async function EventDetailPage({ params }: PageProps) {
               </CardContent>
             </Card>
           </FadeIn>
+        </div>
         </div>
       </div>
     </div>
