@@ -86,3 +86,32 @@ export interface ProfileWithStats extends Profile {
   organization_count?: number;
 }
 
+export interface Favorite {
+  id: string;
+  user_id: string;
+  event_id: string;
+  created_at: string;
+}
+
+export interface EventReview {
+  id: string;
+  event_id: string;
+  user_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// Extended types
+export interface EventReviewWithProfile extends EventReview {
+  profile: Profile;
+}
+
+export interface EventWithDetails extends EventWithOrganization {
+  favorites_count?: number;
+  reviews_count?: number;
+  average_rating?: number;
+  is_favorited?: boolean;
+}
+

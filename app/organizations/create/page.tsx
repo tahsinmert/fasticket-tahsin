@@ -65,22 +65,48 @@ export default async function CreateOrganizationPage() {
         </div>
       </div>
 
-      <div className="container mx-auto max-w-2xl px-4 -mt-8 relative z-20">
+      <div className="container mx-auto max-w-3xl px-4 -mt-8 relative z-20 pb-12">
         <FadeIn delay={0.2}>
-          <Card className="border-2 border-purple-200/50 dark:border-purple-800/50 shadow-2xl">
-            <div className="p-8">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-pink-500 flex items-center justify-center">
-                  <BuildingIcon className="w-6 h-6 text-white" />
+          <div className="relative">
+            {/* Decorative background elements */}
+            <div className="absolute -inset-1 bg-gradient-to-r from-orange-500 via-pink-500 to-purple-500 rounded-3xl blur-xl opacity-20 dark:opacity-30"></div>
+            <div className="absolute -inset-0.5 bg-gradient-to-r from-orange-400/20 via-pink-400/20 to-purple-400/20 rounded-3xl"></div>
+            
+            {/* Main card */}
+            <Card className="relative border-2 border-purple-200/30 dark:border-purple-800/30 shadow-2xl bg-background/95 backdrop-blur-sm overflow-hidden">
+              {/* Gradient accent bar */}
+              <div className="h-1.5 bg-gradient-to-r from-orange-500 via-pink-500 to-purple-500"></div>
+              
+              <div className="p-6 md:p-8">
+                {/* Header section */}
+                <div className="flex items-start gap-4 mb-8">
+                  <div className="relative">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 via-pink-500 to-purple-500 flex items-center justify-center shadow-lg">
+                      <BuildingIcon className="w-7 h-7 text-white" />
+                    </div>
+                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-pink-400 rounded-full border-2 border-background animate-pulse"></div>
+                  </div>
+                  <div className="flex-1 pt-1">
+                    <h2 className="text-2xl md:text-3xl font-black bg-gradient-to-r from-orange-600 via-pink-600 to-purple-600 bg-clip-text text-transparent mb-1">
+                      Organization Details
+                    </h2>
+                    <p className="text-sm md:text-base text-muted-foreground">
+                      Tell us about your organization and start creating amazing events
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-2xl font-bold">Organization Details</h2>
-                  <p className="text-muted-foreground">Tell us about your organization</p>
+                
+                {/* Form section */}
+                <div className="space-y-6">
+                  <CreateOrganizationForm userId={user.id} />
                 </div>
               </div>
-              <CreateOrganizationForm userId={user.id} />
-            </div>
-          </Card>
+              
+              {/* Decorative corner elements */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-500/5 to-transparent rounded-bl-full"></div>
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-purple-500/5 to-transparent rounded-tr-full"></div>
+            </Card>
+          </div>
         </FadeIn>
       </div>
     </div>

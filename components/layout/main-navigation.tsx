@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LogoutButton } from "@/components/logout-button";
+import { createClient } from "@/lib/supabase/client";
+import { Profile } from "@/types/database";
 import { 
   TicketIcon, 
   BuildingIcon, 
@@ -27,13 +29,17 @@ import {
   CalendarIcon,
   LogInIcon,
   UserPlusIcon,
-  PlusIcon
+  PlusIcon,
+  HeartIcon,
+  ShoppingBagIcon,
+  PlayIcon
 } from "lucide-react";
 
 export function MainNavigation() {
   const { user, isOrganizerAnywhere, organizations } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -44,14 +50,52 @@ export function MainNavigation() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const loadProfile = async () => {
+      if (!user) {
+        setProfile(null);
+        return;
+      }
+
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", user.id)
+          .single();
+
+        if (error) {
+          console.error("Error loading profile:", error);
+          return;
+        }
+
+        setProfile(data);
+      } catch (error) {
+        console.error("Error loading profile:", error);
+      }
+    };
+
+    loadProfile();
+  }, [user]);
+
   const getInitials = () => {
-    if (!user?.user_metadata?.fullname) return "U";
-    return user.user_metadata.fullname
+    const fullname = profile?.fullname || user?.user_metadata?.fullname;
+    if (!fullname) return "U";
+    return fullname
       .split(" ")
       .map((n: string) => n[0])
       .join("")
       .toUpperCase()
       .slice(0, 2);
+  };
+
+  const getAvatarUrl = () => {
+    return profile?.avatar_url || user?.user_metadata?.avatar_url || "";
+  };
+
+  const getFullname = () => {
+    return profile?.fullname || user?.user_metadata?.fullname || "User";
   };
 
   return (
@@ -104,15 +148,41 @@ export function MainNavigation() {
             >
               Trending
             </Link>
+            <Link
+              href="/merchandise"
+              className={`group relative font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-300 ${
+                isScrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
+              }`}
+            >
+              Merchandise
+            </Link>
+            <Link
+              href="/video"
+              className={`group relative font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-300 ${
+                isScrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
+              }`}
+            >
+              Video
+            </Link>
             {user && (
-              <Link
-                href="/my-tickets"
-                className={`group relative font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-300 ${
-                  isScrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
-                }`}
-              >
-                My Tickets
-              </Link>
+              <>
+                <Link
+                  href="/my-tickets"
+                  className={`group relative font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-300 ${
+                    isScrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
+                  }`}
+                >
+                  My Tickets
+                </Link>
+                <Link
+                  href="/favorites"
+                  className={`group relative font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-300 ${
+                    isScrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
+                  }`}
+                >
+                  Favorites
+                </Link>
+              </>
             )}
           </nav>
         </div>
@@ -158,7 +228,7 @@ export function MainNavigation() {
                     <Avatar className={`ring-2 ring-gray-200 dark:ring-gray-800 hover:ring-purple-500 transition-all duration-300 ${
                       isScrolled ? 'h-8 w-8' : 'h-9 w-9'
                     }`}>
-                      <AvatarImage src={user.user_metadata?.avatar_url || ""} />
+                      <AvatarImage src={getAvatarUrl()} />
                       <AvatarFallback className={`bg-gradient-to-br from-purple-500 to-pink-500 text-white font-semibold transition-all duration-300 ${
                         isScrolled ? 'text-xs' : 'text-sm'
                       }`}>
@@ -170,7 +240,7 @@ export function MainNavigation() {
                 <DropdownMenuContent align="end" className="w-72 p-2">
                   <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg mb-2">
                     <p className="text-sm font-semibold truncate">
-                      {user.user_metadata?.fullname || "User"}
+                      {getFullname()}
                     </p>
                     <p className="text-xs text-muted-foreground truncate">
                       {user.email}
@@ -188,6 +258,13 @@ export function MainNavigation() {
                     <Link href="/my-tickets">
                       <TicketIcon className="mr-3 h-4 w-4" />
                       <span className="font-medium">My Tickets</span>
+                    </Link>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem asChild className="cursor-pointer rounded-lg py-2.5">
+                    <Link href="/favorites">
+                      <HeartIcon className="mr-3 h-4 w-4" />
+                      <span className="font-medium">Favorites</span>
                     </Link>
                   </DropdownMenuItem>
 
@@ -247,14 +324,14 @@ export function MainNavigation() {
                   {user && (
                     <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
                       <Avatar className="h-10 w-10">
-                        <AvatarImage src={user.user_metadata?.avatar_url || ""} />
+                        <AvatarImage src={getAvatarUrl()} />
                         <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white font-semibold">
                           {getInitials()}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold truncate">
-                          {user.user_metadata?.fullname || "User"}
+                          {getFullname()}
                         </p>
                         <p className="text-xs text-muted-foreground truncate">
                           {user.email}
@@ -293,6 +370,24 @@ export function MainNavigation() {
                     <span className="font-medium">Trending</span>
                   </Link>
                   
+                  <Link
+                    href="/merchandise"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  >
+                    <ShoppingBagIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                    <span className="font-medium">Merchandise</span>
+                  </Link>
+                  
+                  <Link
+                    href="/video"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  >
+                    <PlayIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                    <span className="font-medium">Video</span>
+                  </Link>
+                  
                   {user && (
                     <>
                       <Link
@@ -302,6 +397,15 @@ export function MainNavigation() {
                       >
                         <TicketIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         <span className="font-medium">My Tickets</span>
+                      </Link>
+
+                      <Link
+                        href="/favorites"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                      >
+                        <HeartIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                        <span className="font-medium">Favorites</span>
                       </Link>
                       
                       <Link

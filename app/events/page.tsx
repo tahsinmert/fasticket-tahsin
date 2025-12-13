@@ -1,13 +1,24 @@
-// RFC-005: Events Listing Page - Modern Ultra Design
+// RFC-005: Events Listing Page - Modern Ultra Design with Advanced Features
 
 import { createClient } from "@/lib/supabase/server";
 import { EventCard } from "@/components/events/event-card";
-import { EventFilters } from "@/components/events/event-filters";
+import { AdvancedEventFilters } from "@/components/events/advanced-event-filters";
+import { EventListView } from "@/components/events/event-list-view";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FadeIn } from "@/components/animations/fade-in";
 import { StaggerContainer, StaggerItem } from "@/components/animations/stagger-container";
-import { CalendarIcon, MapPinIcon, TrendingUpIcon, SparklesIcon, ZapIcon } from "lucide-react";
+import { 
+  CalendarIcon, 
+  MapPinIcon, 
+  TrendingUpIcon, 
+  SparklesIcon, 
+  ZapIcon,
+  UsersIcon,
+  DollarSignIcon,
+  ClockIcon,
+  BarChart3Icon
+} from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -15,7 +26,80 @@ interface PageProps {
   searchParams: Promise<{
     filter?: "upcoming" | "ongoing" | "past";
     search?: string;
+    category?: string;
+    priceRange?: string;
+    sort?: string;
+    view?: "grid" | "list";
+    page?: string;
   }>;
+}
+
+const categories = [
+  { id: "music", keywords: ["music", "concert", "festival", "band", "dj", "live", "sound", "audio", "song", "musician", "gig", "performance"] },
+  { id: "education", keywords: ["workshop", "seminar", "course", "training", "learn", "education", "class", "lesson", "tutorial", "study", "academic"] },
+  { id: "party", keywords: ["party", "celebration", "social", "gathering", "networking", "meetup", "get-together", "festivity"] },
+  { id: "sports", keywords: ["sport", "fitness", "marathon", "race", "competition", "game", "athletic", "exercise", "workout", "training", "match"] },
+  { id: "entertainment", keywords: ["theater", "comedy", "show", "performance", "drama", "play", "entertainment", "stage", "theatre"] },
+  { id: "food", keywords: ["food", "dining", "culinary", "cooking", "restaurant", "cuisine", "tasting", "chef", "kitchen", "gastronomy", "meal"] },
+  { id: "business", keywords: ["business", "networking", "conference", "startup", "entrepreneur", "professional", "corporate", "career", "industry"] },
+  { id: "wellness", keywords: ["wellness", "health", "yoga", "meditation", "mindfulness", "fitness", "therapy", "healing", "spa", "retreat"] },
+  { id: "tech", keywords: ["tech", "technology", "coding", "programming", "hackathon", "software", "developer", "innovation", "digital", "ai", "code"] },
+];
+
+function categorizeEvent(event: any, categoryId: string): boolean {
+  if (categoryId === "all") return true;
+  const category = categories.find(c => c.id === categoryId);
+  if (!category) return true;
+  
+  const text = `${event.title} ${event.description || ""} ${event.location || ""}`.toLowerCase();
+  return category.keywords.some(keyword => text.includes(keyword));
+}
+
+function filterByPriceRange(event: any, priceRange: string): boolean {
+  if (priceRange === "all") return true;
+  if (priceRange === "free") return event.is_free;
+  
+  const [min, max] = priceRange.split("-").map(p => {
+    if (p.includes("+")) return Infinity;
+    return parseFloat(p);
+  });
+  
+  if (max === Infinity) {
+    return !event.is_free && event.ticket_price >= min;
+  }
+  return !event.is_free && event.ticket_price >= min && event.ticket_price <= max;
+}
+
+function sortEvents(events: any[], sortBy: string) {
+  const sorted = [...events];
+  
+  switch (sortBy) {
+    case "date-asc":
+      return sorted.sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
+    case "date-desc":
+      return sorted.sort((a, b) => new Date(b.start_date).getTime() - new Date(a.start_date).getTime());
+    case "price-asc":
+      return sorted.sort((a, b) => {
+        if (a.is_free && !b.is_free) return -1;
+        if (!a.is_free && b.is_free) return 1;
+        return a.ticket_price - b.ticket_price;
+      });
+    case "price-desc":
+      return sorted.sort((a, b) => {
+        if (a.is_free && !b.is_free) return 1;
+        if (!a.is_free && b.is_free) return -1;
+        return b.ticket_price - a.ticket_price;
+      });
+    case "popularity":
+      // Sort by capacity utilization (most booked first)
+      return sorted.sort((a, b) => {
+        const aUtilization = (a.total_capacity - a.available_capacity) / a.total_capacity;
+        const bUtilization = (b.total_capacity - b.available_capacity) / b.total_capacity;
+        return bUtilization - aUtilization;
+      });
+    default:
+      return sorted;
+  }
 }
 
 export default async function EventsPage({ searchParams }: PageProps) {
@@ -27,6 +111,11 @@ export default async function EventsPage({ searchParams }: PageProps) {
   
   const filter = params.filter || "upcoming";
   const search = params.search || "";
+  const category = params.category || "all";
+  const priceRange = params.priceRange || "all";
+  const sort = params.sort || "date-asc";
+  const view = params.view || "grid";
+  const page = parseInt(params.page || "1");
 
   // Get user's organizations if logged in
   let userOrganizationIds: string[] = [];
@@ -40,6 +129,17 @@ export default async function EventsPage({ searchParams }: PageProps) {
       userOrganizationIds = userOrgs.map((org: any) => org.organization_id);
     }
   }
+
+  // Get bookings count for popularity calculation
+  const { data: bookings } = await supabase
+    .from("bookings")
+    .select("event_id, quantity")
+    .eq("status", "confirmed");
+
+  const bookingsCount = new Map();
+  bookings?.forEach((booking: any) => {
+    bookingsCount.set(booking.event_id, (bookingsCount.get(booking.event_id) || 0) + booking.quantity);
+  });
 
   let query = supabase
     .from("events")
@@ -61,30 +161,62 @@ export default async function EventsPage({ searchParams }: PageProps) {
 
   // Apply search filter
   if (search) {
-    query = query.ilike("title", `%${search}%`);
+    query = query.or(`title.ilike.%${search}%,description.ilike.%${search}%,location.ilike.%${search}%`);
   }
-
-  query = query.order("start_date", {
-    ascending: filter !== "past",
-  });
 
   const { data: events, error } = await query;
 
-  // Separate user's organization events from others
-  const userOrgEvents = events?.filter((event: any) => 
-    userOrganizationIds.includes(event.organization.id)
-  ) || [];
-  
-  const otherEvents = events?.filter((event: any) => 
-    !userOrganizationIds.includes(event.organization.id)
-  ) || [];
+  // Apply client-side filters
+  let filteredEvents = events?.filter((event: any) => {
+    // Category filter
+    if (!categorizeEvent(event, category)) return false;
+    
+    // Price range filter
+    if (!filterByPriceRange(event, priceRange)) return false;
+    
+    return true;
+  }) || [];
 
-  // Featured events (first 3 from all events)
-  const featuredEvents = events?.slice(0, 3) || [];
-  const regularEvents = events?.slice(3) || [];
+  // Add booking count to events
+  filteredEvents = filteredEvents.map((event: any) => ({
+    ...event,
+    bookingCount: bookingsCount.get(event.id) || 0,
+  }));
+
+  // Sort events
+  filteredEvents = sortEvents(filteredEvents, sort);
+
+  // Separate user's organization events from others
+  const userOrgEvents = filteredEvents.filter((event: any) => 
+    userOrganizationIds.includes(event.organization.id)
+  );
+  
+  const otherEvents = filteredEvents.filter((event: any) => 
+    !userOrganizationIds.includes(event.organization.id)
+  );
+
+  // Get trending events (events with most bookings, limited to upcoming)
+  const trendingEvents = filteredEvents
+    .filter((e: any) => new Date(e.start_date) > new Date(now))
+    .sort((a: any, b: any) => b.bookingCount - a.bookingCount)
+    .slice(0, 6);
+
+  // Get statistics
+  const stats = {
+    totalEvents: filteredEvents.length,
+    freeEvents: filteredEvents.filter((e: any) => e.is_free).length,
+    totalCapacity: filteredEvents.reduce((sum: number, e: any) => sum + e.total_capacity, 0),
+    availableCapacity: filteredEvents.reduce((sum: number, e: any) => sum + e.available_capacity, 0),
+    totalBookings: Array.from(bookingsCount.values()).reduce((sum: number, count: number) => sum + count, 0),
+  };
+
+  // Pagination
+  const eventsPerPage = 12;
+  const totalPages = Math.ceil(otherEvents.length / eventsPerPage);
+  const paginatedEvents = otherEvents.slice((page - 1) * eventsPerPage, page * eventsPerPage);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
       {/* Hero Section with Massive Gradient */}
       <div className="relative overflow-hidden">
         {/* Background Image */}
@@ -126,21 +258,26 @@ export default async function EventsPage({ searchParams }: PageProps) {
                 Join thousands of people discovering and experiencing the best events in your city
               </p>
 
-              {/* Stats */}
-              <div className="flex items-center justify-center gap-8 pt-8">
+              {/* Enhanced Stats */}
+              <div className="flex items-center justify-center gap-8 pt-8 flex-wrap">
                 <div className="text-center">
-                  <div className="text-4xl font-bold text-white">{events?.length || 0}+</div>
+                  <div className="text-4xl font-bold text-white">{stats.totalEvents}+</div>
                   <div className="text-white/80 text-sm">Live Events</div>
                 </div>
                 <div className="w-px h-12 bg-white/30"></div>
                 <div className="text-center">
-                  <div className="text-4xl font-bold text-white">50K+</div>
-                  <div className="text-white/80 text-sm">Happy Attendees</div>
+                  <div className="text-4xl font-bold text-white">{stats.totalBookings}+</div>
+                  <div className="text-white/80 text-sm">Total Bookings</div>
                 </div>
                 <div className="w-px h-12 bg-white/30"></div>
                 <div className="text-center">
-                  <div className="text-4xl font-bold text-white">500+</div>
-                  <div className="text-white/80 text-sm">Organizers</div>
+                  <div className="text-4xl font-bold text-white">{stats.freeEvents}</div>
+                  <div className="text-white/80 text-sm">Free Events</div>
+                </div>
+                <div className="w-px h-12 bg-white/30"></div>
+                <div className="text-center">
+                  <div className="text-4xl font-bold text-white">{stats.availableCapacity}</div>
+                  <div className="text-white/80 text-sm">Available Tickets</div>
                 </div>
               </div>
             </div>
@@ -157,11 +294,76 @@ export default async function EventsPage({ searchParams }: PageProps) {
         </div>
       </div>
 
-      <div className="container mx-auto max-w-7xl px-4 -mt-8 relative z-20">
-        {/* Modern Glassmorphic Filter Bar */}
+      <div className="container mx-auto max-w-7xl px-4 -mt-8 relative z-20 pb-20">
+        {/* Advanced Filters */}
         <FadeIn delay={0.2}>
           <div className="mb-12">
-            <EventFilters currentFilter={filter} searchQuery={search} />
+            <AdvancedEventFilters 
+              currentFilter={filter}
+              searchQuery={search}
+              currentView={view}
+              currentSort={sort}
+              currentCategory={category}
+              currentPriceRange={priceRange}
+            />
+          </div>
+        </FadeIn>
+
+        {/* Statistics Cards */}
+        <FadeIn delay={0.25}>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+            <Card className="border-2 hover:border-purple-500/50 transition-colors">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                    <CalendarIcon className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">{stats.totalEvents}</div>
+                    <div className="text-sm text-muted-foreground">Total Events</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-2 hover:border-purple-500/50 transition-colors">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
+                    <UsersIcon className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">{stats.totalBookings}</div>
+                    <div className="text-sm text-muted-foreground">Total Bookings</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-2 hover:border-purple-500/50 transition-colors">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
+                    <DollarSignIcon className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">{stats.freeEvents}</div>
+                    <div className="text-sm text-muted-foreground">Free Events</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-2 hover:border-purple-500/50 transition-colors">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
+                    <BarChart3Icon className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">{stats.availableCapacity}</div>
+                    <div className="text-sm text-muted-foreground">Available</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </FadeIn>
 
@@ -177,7 +379,7 @@ export default async function EventsPage({ searchParams }: PageProps) {
           </FadeIn>
         )}
 
-        {!error && events && events.length === 0 && (
+        {!error && filteredEvents.length === 0 && (
           <FadeIn delay={0.3}>
             <div className="text-center py-20">
               <div className="inline-flex items-center justify-center w-20 h-20 bg-muted rounded-full mb-4">
@@ -189,7 +391,7 @@ export default async function EventsPage({ searchParams }: PageProps) {
           </FadeIn>
         )}
 
-        {!error && events && events.length > 0 && (
+        {!error && filteredEvents.length > 0 && (
           <>
             {/* My Organizations Events Section */}
             {user && userOrgEvents.length > 0 && (
@@ -203,8 +405,41 @@ export default async function EventsPage({ searchParams }: PageProps) {
                     </Badge>
                   </div>
                   
+                  {view === "grid" ? (
+                    <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {userOrgEvents.map((event: any) => (
+                        <StaggerItem key={event.id}>
+                          <EventCard event={event} />
+                        </StaggerItem>
+                      ))}
+                    </StaggerContainer>
+                  ) : (
+                    <div className="space-y-4">
+                      {userOrgEvents.map((event: any, index: number) => (
+                        <EventListView key={event.id} event={event} index={index} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </FadeIn>
+            )}
+
+            {/* Trending Events Section */}
+            {trendingEvents.length > 0 && filter === "upcoming" && (
+              <FadeIn delay={0.35}>
+                <div className="mb-16">
+                  <div className="flex items-center gap-3 mb-8">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
+                      <TrendingUpIcon className="w-6 h-6 text-white" />
+                    </div>
+                    <h2 className="text-4xl font-bold">Trending Now</h2>
+                    <Badge variant="secondary" className="text-lg px-4 py-2">
+                      Most Popular
+                    </Badge>
+                  </div>
+                  
                   <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {userOrgEvents.map((event: any) => (
+                    {trendingEvents.slice(0, 3).map((event: any) => (
                       <StaggerItem key={event.id}>
                         <EventCard event={event} />
                       </StaggerItem>
@@ -214,127 +449,116 @@ export default async function EventsPage({ searchParams }: PageProps) {
               </FadeIn>
             )}
 
-            {/* Featured Events - Bento Grid Style */}
-            {featuredEvents.length > 0 && (
-              <FadeIn delay={0.3}>
-                <div className="mb-16">
-                  <div className="flex items-center gap-3 mb-8">
-                    <TrendingUpIcon className="w-8 h-8 text-purple-600" />
-                    <h2 className="text-4xl font-bold">Featured Events</h2>
+            {/* All Events Section */}
+            {paginatedEvents.length > 0 && (
+              <FadeIn delay={0.4}>
+                <div className="mb-8">
+                  <div className="flex items-center justify-between mb-8">
+                    <div>
+                      <h2 className="text-4xl font-bold">All Events</h2>
+                      <p className="text-muted-foreground mt-2">
+                        Showing {((page - 1) * eventsPerPage) + 1} - {Math.min(page * eventsPerPage, otherEvents.length)} of {otherEvents.length} events
+                      </p>
+                    </div>
+                    <Badge variant="secondary" className="text-lg px-4 py-2">
+                      {otherEvents.length} Events
+                    </Badge>
                   </div>
-                  
-                  {/* Bento Grid Layout */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-                    {featuredEvents.map((event: any, index: number) => (
-                      <Link 
-                        key={event.id} 
-                        href={`/events/${event.slug}`}
-                        className={`group relative overflow-hidden rounded-3xl ${
-                          index === 0 ? 'md:col-span-2 md:row-span-2 min-h-[600px]' : 'min-h-[290px]'
+
+                  {view === "grid" ? (
+                    <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {paginatedEvents.map((event: any) => (
+                        <StaggerItem key={event.id}>
+                          <EventCard event={event} />
+                        </StaggerItem>
+                      ))}
+                    </StaggerContainer>
+                  ) : (
+                    <div className="space-y-4">
+                      {paginatedEvents.map((event: any, index: number) => (
+                        <EventListView key={event.id} event={event} index={index} />
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Pagination */}
+                  {totalPages > 1 && (
+                    <div className="flex items-center justify-center gap-2 mt-12">
+                      <Link
+                        href={`/events?${new URLSearchParams({
+                          ...(filter && { filter }),
+                          ...(search && { search }),
+                          ...(category !== "all" && { category }),
+                          ...(priceRange !== "all" && { priceRange }),
+                          ...(sort && { sort }),
+                          ...(view && { view }),
+                          page: String(Math.max(1, page - 1)),
+                        }).toString()}`}
+                        className={`px-4 py-2 rounded-lg border-2 transition-colors ${
+                          page === 1
+                            ? "border-gray-200 text-gray-400 cursor-not-allowed"
+                            : "border-purple-200 hover:border-purple-500 hover:bg-purple-50 dark:hover:bg-purple-950/20"
                         }`}
                       >
-                        {/* Background Image */}
-                        <div className="absolute inset-0">
-                          {event.cover_image_url ? (
-                            <img 
-                              src={event.cover_image_url} 
-                              alt={event.title}
-                              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500"></div>
-                          )}
-                          {/* Gradient Overlay */}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent"></div>
-                        </div>
-
-                        {/* Content */}
-                        <div className="absolute inset-0 p-8 flex flex-col justify-end">
-                          <div className="space-y-4">
-                            {/* Badge */}
-                            <div className="flex items-center gap-2">
-                              <Badge className="bg-white/20 backdrop-blur-md border-white/30 text-white">
-                                {event.is_free ? 'Free' : `$${event.ticket_price}`}
-                              </Badge>
-                              {index === 0 && (
-                                <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 border-0 text-white">
-                                  <SparklesIcon className="w-3 h-3 mr-1" />
-                                  Featured
-                                </Badge>
-                              )}
-                            </div>
-
-                            {/* Title */}
-                            <h3 className={`font-black text-white transition-transform duration-300 group-hover:translate-x-2 ${
-                              index === 0 ? 'text-5xl' : 'text-2xl'
-                            }`}>
-                              {event.title}
-                            </h3>
-
-                            {/* Meta Info */}
-                            <div className="flex items-center gap-4 text-white/90">
-                              <div className="flex items-center gap-1.5">
-                                <CalendarIcon className="w-4 h-4" />
-                                <span className="text-sm font-medium">
-                                  {new Date(event.start_date).toLocaleDateString('en-US', { 
-                                    month: 'short', 
-                                    day: 'numeric' 
-                                  })}
-                                </span>
-                              </div>
-                              {event.location && (
-                                <>
-                                  <div className="w-1 h-1 bg-white/50 rounded-full"></div>
-                                  <div className="flex items-center gap-1.5">
-                                    <MapPinIcon className="w-4 h-4" />
-                                    <span className="text-sm font-medium line-clamp-1">
-                                      {event.location}
-                                    </span>
-                                  </div>
-                                </>
-                              )}
-                            </div>
-
-                            {/* Organization */}
-                            <p className="text-white/70 text-sm">
-                              by <span className="font-semibold text-white">{event.organization.name}</span>
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Hover Glow Effect */}
-                        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-t from-purple-500/20 via-transparent to-transparent"></div>
+                        Previous
                       </Link>
-                    ))}
-                  </div>
+                      
+                      {Array.from({ length: totalPages }, (_, i) => i + 1)
+                        .filter(p => p === 1 || p === totalPages || Math.abs(p - page) <= 2)
+                        .map((p, idx, arr) => (
+                          <div key={p} className="flex items-center gap-2">
+                            {idx > 0 && arr[idx - 1] !== p - 1 && (
+                              <span className="px-2">...</span>
+                            )}
+                            <Link
+                              href={`/events?${new URLSearchParams({
+                                ...(filter && { filter }),
+                                ...(search && { search }),
+                                ...(category !== "all" && { category }),
+                                ...(priceRange !== "all" && { priceRange }),
+                                ...(sort && { sort }),
+                                ...(view && { view }),
+                                page: String(p),
+                              }).toString()}`}
+                              className={`px-4 py-2 rounded-lg border-2 transition-colors ${
+                                p === page
+                                  ? "border-purple-500 bg-purple-500 text-white"
+                                  : "border-gray-200 hover:border-purple-500 hover:bg-purple-50 dark:hover:bg-purple-950/20"
+                              }`}
+                            >
+                              {p}
+                            </Link>
+                          </div>
+                        ))}
+                      
+                      <Link
+                        href={`/events?${new URLSearchParams({
+                          ...(filter && { filter }),
+                          ...(search && { search }),
+                          ...(category !== "all" && { category }),
+                          ...(priceRange !== "all" && { priceRange }),
+                          ...(sort && { sort }),
+                          ...(view && { view }),
+                          page: String(Math.min(totalPages, page + 1)),
+                        }).toString()}`}
+                        className={`px-4 py-2 rounded-lg border-2 transition-colors ${
+                          page === totalPages
+                            ? "border-gray-200 text-gray-400 cursor-not-allowed"
+                            : "border-purple-200 hover:border-purple-500 hover:bg-purple-50 dark:hover:bg-purple-950/20"
+                        }`}
+                      >
+                        Next
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </FadeIn>
-            )}
-
-            {/* All Events Grid */}
-            {regularEvents.length > 0 && (
-              <>
-                <div className="flex items-center justify-between mb-8">
-                  <h2 className="text-4xl font-bold">All Events</h2>
-                  <Badge variant="secondary" className="text-lg px-4 py-2">
-                    {regularEvents.length} Events
-                  </Badge>
-                </div>
-
-                <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {regularEvents.map((event: any) => (
-                    <StaggerItem key={event.id}>
-                      <EventCard event={event} />
-                    </StaggerItem>
-                  ))}
-                </StaggerContainer>
-              </>
             )}
           </>
         )}
 
         {/* Bottom CTA Section */}
-        {events && events.length > 0 && (
+        {filteredEvents.length > 0 && (
           <FadeIn delay={0.5}>
             <div className="mt-20 mb-20 relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 p-12 text-center">
               <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMzLjMxNCAwIDYgMi42ODYgNiA2cy0yLjY4NiA2LTYgNi02LTIuNjg2LTYtNiAyLjY4Ni02IDYtNnptLTEyIDBjMy4zMTQgMCA2IDIuNjg2IDYgNnMtMi42ODYgNi02IDYtNi0yLjY4Ni02LTYgMi42ODYtNiA2LTZ6IiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvZz48L3N2Zz4=')] opacity-20"></div>
@@ -359,4 +583,3 @@ export default async function EventsPage({ searchParams }: PageProps) {
     </div>
   );
 }
-

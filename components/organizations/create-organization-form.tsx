@@ -201,61 +201,82 @@ export function CreateOrganizationForm({ userId }: CreateOrganizationFormProps) 
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Organization Details</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="name">Organization Name *</Label>
-            <Input
-              id="name"
-              type="text"
-              placeholder="My Awesome Events"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              minLength={3}
-              maxLength={100}
-            />
-            {name && (
-              <p className="text-xs text-muted-foreground">
-                URL: /organizations/{generateSlug(name)}
-              </p>
-            )}
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="space-y-3">
+        <Label htmlFor="name" className="text-base font-semibold">
+          Organization Name <span className="text-red-500">*</span>
+        </Label>
+        <div className="relative">
+          <Input
+            id="name"
+            type="text"
+            placeholder="My Awesome Events"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            minLength={3}
+            maxLength={100}
+            className="h-12 text-base border-2 focus:border-purple-500 dark:focus:border-purple-400 transition-colors"
+          />
+        </div>
+        {name && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-2 rounded-lg">
+            <span className="font-medium">URL:</span>
+            <span className="font-mono text-purple-600 dark:text-purple-400">
+              /organizations/{generateSlug(name)}
+            </span>
           </div>
+        )}
+      </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              placeholder="Tell people what your organization is about..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={4}
-              maxLength={500}
-            />
-            <p className="text-xs text-muted-foreground">
-              {description.length}/500 characters
-            </p>
-          </div>
+      <div className="space-y-3">
+        <Label htmlFor="description" className="text-base font-semibold">
+          Description
+        </Label>
+        <Textarea
+          id="description"
+          placeholder="Tell people what your organization is about..."
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={4}
+          maxLength={500}
+          className="text-base border-2 focus:border-purple-500 dark:focus:border-purple-400 transition-colors resize-none"
+        />
+        <div className="flex justify-between items-center">
+          <p className="text-xs text-muted-foreground">
+            Optional - Help people understand your organization
+          </p>
+          <p className="text-xs text-muted-foreground font-medium">
+            {description.length}/500
+          </p>
+        </div>
+      </div>
 
-          <div className="flex gap-4">
-            <Button type="submit" disabled={isLoading || !name}>
-              {isLoading ? "Creating..." : "Create Organization"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.back()}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t">
+        <Button 
+          type="submit" 
+          disabled={isLoading || !name}
+          className="h-12 text-base font-semibold bg-gradient-to-r from-orange-500 via-pink-500 to-purple-500 hover:from-orange-600 hover:via-pink-600 hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 flex-1 sm:flex-none sm:min-w-[200px]"
+        >
+          {isLoading ? (
+            <span className="flex items-center gap-2">
+              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              Creating...
+            </span>
+          ) : (
+            "Create Organization"
+          )}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => router.back()}
+          className="h-12 text-base font-semibold border-2 hover:bg-muted/50"
+        >
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
 

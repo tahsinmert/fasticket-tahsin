@@ -21,6 +21,10 @@ import Link from "next/link";
 import { BookEventButton } from "@/components/events/book-event-button";
 import { FadeIn } from "@/components/animations/fade-in";
 import { SlideUp } from "@/components/animations/slide-up";
+import { FavoriteButton } from "@/components/events/favorite-button";
+import { CalendarShare } from "@/components/events/calendar-share";
+import { EventLocationMap } from "@/components/events/event-location-map";
+import { EventReviews } from "@/components/events/event-reviews";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -49,6 +53,11 @@ export default async function EventDetailPage({ params }: PageProps) {
 
   // Check if user already booked
   let userBooking = null;
+  let isFavorited = false;
+  let favoritesCount = 0;
+  let reviewsCount = 0;
+  let averageRating = 0;
+
   if (user) {
     const { data } = await supabase
       .from("bookings")
@@ -58,6 +67,34 @@ export default async function EventDetailPage({ params }: PageProps) {
       .eq("status", "confirmed")
       .single();
     userBooking = data;
+
+    // Check if favorited
+    const { data: favorite } = await supabase
+      .from("favorites")
+      .select("id")
+      .eq("event_id", event.id)
+      .eq("user_id", user.id)
+      .single();
+    isFavorited = !!favorite;
+  }
+
+  // Get favorites count
+  const { count: favCount } = await supabase
+    .from("favorites")
+    .select("*", { count: "exact", head: true })
+    .eq("event_id", event.id);
+  favoritesCount = favCount || 0;
+
+  // Get reviews stats
+  const { data: reviews, count: revCount } = await supabase
+    .from("event_reviews")
+    .select("rating", { count: "exact" })
+    .eq("event_id", event.id);
+  
+  reviewsCount = revCount || 0;
+  if (reviews && reviews.length > 0) {
+    averageRating =
+      reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
   }
 
   const isUpcoming = new Date(event.start_date) > new Date();
@@ -113,9 +150,20 @@ export default async function EventDetailPage({ params }: PageProps) {
               </div>
 
               {/* Title */}
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white mb-6 leading-tight">
-                {event.title}
-              </h1>
+              <div className="flex items-start justify-between gap-4 mb-6">
+                <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white leading-tight flex-1">
+                  {event.title}
+                </h1>
+                {user && (
+                  <FavoriteButton
+                    eventId={event.id}
+                    initialIsFavorited={isFavorited}
+                    variant="outline"
+                    size="icon"
+                    className="bg-white/10 border-white/30 text-white hover:bg-white/20 mt-2 flex-shrink-0"
+                  />
+                )}
+              </div>
 
               {/* Organization */}
               <Link
@@ -249,6 +297,21 @@ export default async function EventDetailPage({ params }: PageProps) {
               </CardContent>
             </Card>
           </SlideUp>
+
+          {/* Location Map */}
+          {event.location && (
+            <SlideUp delay={0.5}>
+              <EventLocationMap location={event.location} venueName={event.venue_name} />
+            </SlideUp>
+          )}
+
+          {/* Reviews Section */}
+          <SlideUp delay={0.6}>
+            <div>
+              <h2 className="text-3xl font-bold mb-6">Reviews & Ratings</h2>
+              <EventReviews eventId={event.id} userId={user?.id} />
+            </div>
+          </SlideUp>
         </div>
 
         {/* Sidebar */}
@@ -373,16 +436,47 @@ export default async function EventDetailPage({ params }: PageProps) {
             </Card>
           </FadeIn>
 
-          {/* Share Card */}
+          {/* Calendar & Share Card */}
           <FadeIn delay={0.7}>
             <Card className="border-2 hover:border-orange-500/50 transition-colors bg-gradient-to-br from-orange-50/50 to-pink-50/50 dark:from-orange-950/20 dark:to-pink-950/20">
-              <CardContent className="p-6 text-center">
-                <p className="text-sm font-medium text-muted-foreground mb-2">
-                  Love this event? Share it with your friends!
+              <CardContent className="p-6">
+                <p className="text-sm font-medium text-muted-foreground mb-4 text-center">
+                  Add to calendar or share with friends!
                 </p>
-                <Button variant="outline" size="sm">
-                  Share Event
-                </Button>
+                <CalendarShare event={event} />
+                {user && (
+                  <div className="mt-4 pt-4 border-t">
+                    <FavoriteButton
+                      eventId={event.id}
+                      initialIsFavorited={isFavorited}
+                      variant="outline"
+                      className="w-full"
+                    />
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </FadeIn>
+
+          {/* Stats Card */}
+          <FadeIn delay={0.8}>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Event Stats</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Favorites</span>
+                  <Badge variant="secondary">{favoritesCount}</Badge>
+                </div>
+                {reviewsCount > 0 && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Average Rating</span>
+                    <Badge variant="secondary">
+                      {averageRating.toFixed(1)} ⭐ ({reviewsCount} reviews)
+                    </Badge>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </FadeIn>

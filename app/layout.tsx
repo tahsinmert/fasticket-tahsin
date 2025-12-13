@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/providers/auth-provider";
 import { MainNavigation } from "@/components/layout/main-navigation";
 import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/sonner";
+import { ScrollToTop } from "@/components/scroll-to-top";
 
 const defaultUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
@@ -48,6 +49,7 @@ export default function RootLayout({
               <main className="flex-1 w-full">{children}</main>
               <Footer />
             </div>
+            <ScrollToTop />
             <Toaster />
           </AuthProvider>
         </ThemeProvider>
